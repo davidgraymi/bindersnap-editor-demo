@@ -56,7 +56,8 @@ describe("the help pages", () => {
   });
 
   test("a page says which guide it is, and leads to the next", () => {
-    const [first, second] = HELP_GUIDES;
+    // Previous and next stay within a kind, so two guides of one kind.
+    const [first, second] = HELP_GUIDES.filter((g) => g.kind === "how-to");
     const html = files.get(`/help/${first!.slug}`)!;
     expect(html).toContain(
       `<a href="/help/${first!.slug}" aria-current="page">`,
@@ -237,6 +238,14 @@ describe("four kinds of page", () => {
         ).toBeUndefined();
       }
     }
+  });
+
+  test("the tutorial is listed first, under Start here", () => {
+    const html = files.get("/help")!;
+    const start = html.indexOf('id="kind-tutorial"');
+    expect(start).toBeGreaterThan(0);
+    expect(start).toBeLessThan(html.indexOf('id="kind-how-to"'));
+    expect(html).toContain('href="/help/first-document"');
   });
 
   test("every guide has a kind that /help shows", () => {

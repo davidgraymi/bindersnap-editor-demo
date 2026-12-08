@@ -94,6 +94,7 @@ describe("help from where the question comes up", () => {
       "binder-settings",
       "files",
       "words",
+      "first-document",
     ];
     for (const slug of picked) expect(slugs.has(slug)).toBe(true);
     expect(slugs.size).toBe(picked.length);
