@@ -126,8 +126,12 @@ describe("the help pages", () => {
     const md = renderGuideMarkdown(
       HELP_GUIDES.find((guide) => guide.slug === "approvals")!,
     );
-    expect(md).toContain("## The path every change takes\n\n1. ");
     expect(md).toContain("## How many approvals\n\nA new binder needs no");
+    expect(
+      renderGuideMarkdown(
+        HELP_GUIDES.find((guide) => guide.slug === "getting-started")!,
+      ),
+    ).toMatch(/\n1\. .+\n2\. /);
   });
 
   test("llms.txt lists every guide; the site's own is apps/site's", () => {
@@ -191,6 +195,33 @@ describe("four kinds of page", () => {
       ],
     });
     expect(md).toContain("## Terms\n\nFirst.\n\n- **Draft**: Yours alone.");
+  });
+
+  test("a guide leads on to the guides it names", () => {
+    const html = files.get("/help/approvals")!;
+    expect(html).toContain('<h2 id="help-related-title">Read next</h2>');
+    expect(html).toContain('<a href="/help/access-and-approval">');
+    expect(files.get("/help/approvals.md")).toContain(
+      "## Read next\n\n- [Access and approval are separate](https://bindersnap.com/help/access-and-approval.md)",
+    );
+    const slugs = new Set(HELP_GUIDES.map((guide) => guide.slug));
+    for (const guide of HELP_GUIDES) {
+      for (const slug of guide.related ?? []) {
+        expect(slugs.has(slug), `${guide.slug} → ${slug}`).toBe(true);
+        expect(slug).not.toBe(guide.slug);
+      }
+    }
+  });
+
+  test("an explanation gives reasons, not steps", () => {
+    for (const guide of HELP_GUIDES.filter((g) => g.kind === "explanation")) {
+      for (const section of guide.sections) {
+        expect(
+          section.steps,
+          `${guide.slug}: ${section.heading}`,
+        ).toBeUndefined();
+      }
+    }
   });
 
   test("every guide has a kind that /help shows", () => {

@@ -27,7 +27,10 @@ export type HelpGuideSlug =
   | "exporting"
   | "finding"
   | "people"
-  | "notifications";
+  | "notifications"
+  | "drafts"
+  | "access-and-approval"
+  | "the-record";
 
 /** A guide's page, or one section of it by its heading. */
 export function helpHref(guide?: HelpGuideSlug, heading?: string): string {

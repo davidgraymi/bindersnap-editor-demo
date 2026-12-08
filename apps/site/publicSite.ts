@@ -71,7 +71,9 @@ export function publicSiteFiles(): Map<string, string> {
   const files = siteFiles(publicSitePages(), {
     help,
     legal,
-    helpMarkdown: HELP_GUIDES.map(renderGuideMarkdown),
+    helpMarkdown: HELP_GUIDES.map((guide) =>
+      renderGuideMarkdown(guide, HELP_GUIDES),
+    ),
   });
   // The one-pager as a page, for linking straight to it. Not a Markdown page,
   // so it stays out of the sitemap and the llms files: /share describes it.
