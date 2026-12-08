@@ -22,7 +22,14 @@
  */
 export type HelpKind = "tutorial" | "how-to" | "reference" | "explanation";
 
-/** The four kinds in the order `/help` lists them, with what each is for. */
+/**
+ * The four kinds in the order `/help` lists them, with what each is for.
+ *
+ * **Headed by Diátaxis's own names.** Tutorials, how-to guides and reference
+ * are what nearly every documentation site calls them, so a reader knows what
+ * is under each before reading it, and the page says what the code says. The
+ * line under each heading is the plain-words version.
+ */
 export const HELP_KINDS: readonly {
   kind: HelpKind;
   heading: string;
@@ -30,22 +37,22 @@ export const HELP_KINDS: readonly {
 }[] = [
   {
     kind: "tutorial",
-    heading: "Start here",
+    heading: "Tutorials",
     lede: "A lesson to work through once, start to finish.",
   },
   {
     kind: "how-to",
-    heading: "Get something done",
+    heading: "How-to guides",
     lede: "Steps for a job you already know you need to do.",
   },
   {
     kind: "reference",
-    heading: "Look something up",
+    heading: "Reference",
     lede: "Roles, states, settings, files and words, laid out to scan.",
   },
   {
     kind: "explanation",
-    heading: "Understand why",
+    heading: "Explanation",
     lede: "Why Bindersnap works the way it does.",
   },
 ];

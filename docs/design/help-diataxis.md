@@ -19,8 +19,9 @@ at a small provider, not technical. Help is also read by somebody deciding
 whether to sign up, and by search engines and AI agents.
 
 Each guide has a `kind`, and `/help`, the list beside every guide and
-`/help/llms.txt` are grouped by it: **Start here**, **Get something done**,
-**Look something up**, **Understand why**.
+`/help/llms.txt` are grouped by it: **Tutorials**, **How-to guides**, **Reference**
+and **Explanation**, the names Diátaxis and most documentation sites use. A
+line under each heading says what it is for in plain words.
 
 ## The audit: today's ten guides, section by section
 
@@ -83,13 +84,13 @@ T = tutorial, H = how-to, R = reference, E = explanation.
 Every address that exists today is kept, as the page closest to its old
 meaning, so nothing needs a redirect. New pages are marked _new_.
 
-### Start here (tutorial) — #993
+### Tutorials — #993
 
 | Slug             | Title                             |
 | ---------------- | --------------------------------- |
 | `first-document` | Publish your first document _new_ |
 
-### Get something done (how-to) — #991
+### How-to guides — #991
 
 | Slug                 | Title                                                      |
 | -------------------- | ---------------------------------------------------------- |
@@ -105,7 +106,7 @@ meaning, so nothing needs a redirect. New pages are marked _new_.
 | `finding`            | Find a document, a version or a change                     |
 | `exporting`          | Hand a surveyor the record                                 |
 
-### Look something up (reference) — #992
+### Reference — #992
 
 | Slug              | Title                                  |
 | ----------------- | -------------------------------------- |
@@ -116,7 +117,7 @@ meaning, so nothing needs a redirect. New pages are marked _new_.
 | `files`           | Files you can add _new_                |
 | `words`           | Words Bindersnap uses _new_            |
 
-### Understand why (explanation) — #990
+### Explanation — #990
 
 | Slug                  | Title                                       |
 | --------------------- | ------------------------------------------- |

@@ -177,8 +177,8 @@ describe("four kinds of page", () => {
 
   test("llms.txt and the Markdown copy group and keep everything", () => {
     const text = renderLlmsTxt(twoKinds);
-    expect(text.indexOf("## Get something done")).toBeLessThan(
-      text.indexOf("## Understand why"),
+    expect(text.indexOf("## How-to guides")).toBeLessThan(
+      text.indexOf("## Explanation"),
     );
     const md = renderGuideMarkdown({
       ...twoKinds[0]!,
