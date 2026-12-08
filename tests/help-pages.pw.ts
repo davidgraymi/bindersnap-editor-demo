@@ -31,10 +31,17 @@ test("anybody can read help, and move between the guides on their own", async ({
       .getByRole("link", { name: "How a change becomes the record" }),
   ).toHaveAttribute("aria-current", "page");
 
-  // Onward without going back to the list.
+  // Onward without going back to the list: the list beside the guide, then
+  // the guide after it. Next stays among guides of one kind, so this starts
+  // from a how-to guide, which always has one after it.
+  await page
+    .getByRole("navigation", { name: "Guides" })
+    .locator('a[href="/help/reviewing"]')
+    .click();
+  await expect(page).toHaveURL(/\/help\/reviewing$/);
   await page.locator('a[rel="next"]').click();
   await expect(page).toHaveURL(/\/help\/[a-z-]+$/);
-  await expect(page).not.toHaveURL(/\/help\/approvals$/);
+  await expect(page).not.toHaveURL(/\/help\/reviewing$/);
 
   await page.getByRole("link", { name: "All guides" }).click();
   await expect(page).toHaveURL(/\/help$/);
