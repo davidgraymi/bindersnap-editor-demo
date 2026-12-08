@@ -57,6 +57,9 @@ describe("help from where the question comes up", () => {
     expect(
       guideAt("/riverside-health/corporate/-/settings/change-requests"),
     ).toBe("choosing-approvers");
+    expect(guideAt("/riverside-health/corporate/-/settings")).toBe(
+      "binder-settings",
+    );
     expect(
       guideAt("/riverside-health/corporate/-/blob/main/finance/travel-policy"),
     ).toBe("exporting");
@@ -86,6 +89,11 @@ describe("help from where the question comes up", () => {
       "organizing",
       "word-and-pdf",
       "choosing-approvers",
+      "roles",
+      "change-states",
+      "binder-settings",
+      "files",
+      "words",
     ];
     for (const slug of picked) expect(slugs.has(slug)).toBe(true);
     expect(slugs.size).toBe(picked.length);
@@ -101,7 +109,7 @@ describe("help from where the question comes up", () => {
       ["out-of-date", "Resolve conflicts"],
       ["writing", "Saving"],
       ["writing", "When somebody is already changing it"],
-      ["people", "Who costs a seat"],
+      ["roles", "Who costs a seat"],
     ];
     for (const [guide, heading] of linked) {
       expect(helpTargetExists(guide, heading)).toBe(true);
