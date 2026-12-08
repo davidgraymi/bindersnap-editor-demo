@@ -240,7 +240,7 @@ describe("four kinds of page", () => {
     }
   });
 
-  test("the tutorial is listed first, under Start here", () => {
+  test("the tutorial is listed first, under Tutorials", () => {
     const html = files.get("/help")!;
     const start = html.indexOf('id="kind-tutorial"');
     expect(start).toBeGreaterThan(0);
