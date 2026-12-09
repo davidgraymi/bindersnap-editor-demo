@@ -9,6 +9,12 @@ app or the API, and the same App opens an issue in the private
 `davidgraymi/bindersnap-errors` repository, or comments on the one already
 there.
 
+`POST https://feedback.bindersnap.com/waitlist` with an address from the
+closed page (`apps/closed`), which app.bindersnap.com serves while Bindersnap
+is closed (`docs/ops/hosting.md`), and the App opens an issue labelled
+`waitlist` in the feedback repository. Same origin, same rate limit and the
+same Turnstile widget as Send feedback.
+
 Why it is a Worker, and what it may never become, is
 [ADR 0006](../../docs/adr/0006-cloudflare-workers-at-the-edge.md). In short:
 it keeps nothing, it is off the critical path, and it never talks to Gitea or
@@ -22,6 +28,7 @@ the API.
 | `src/errors.ts`      | `/errors`: sender, limits, scrub, fingerprint, file or comment  |
 | `src/errorSchema.ts` | The check, typed against `packages/utils/errorReport.ts`        |
 | `src/errorIssue.ts`  | An error written as an issue, and each later one as a comment   |
+| `src/waitlist.ts`    | `/waitlist`: an address from the closed page, as an issue       |
 | `src/github.ts`      | The app's JWT → its installation → a token → the issues         |
 | `src/http.ts`        | CORS, replies, a capped body, the log line                      |
 | `src/turnstile.ts`   | Turnstile's siteverify                                          |

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 
 import {
+  shouldCheck,
   FAILURES_BEFORE_ALERT,
   STATE_KEY,
   alertEmail,
@@ -238,5 +239,13 @@ describe("run", () => {
     const next = await run(env(), send, T0, answering(200));
     expect(next.state.status).toBe("up");
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe("shouldCheck", () => {
+  test("checks unless Bindersnap is closed on purpose", () => {
+    expect(shouldCheck({})).toBe(true);
+    expect(shouldCheck({ HOSTING: "hosted" })).toBe(true);
+    expect(shouldCheck({ HOSTING: "closed" })).toBe(false);
   });
 });

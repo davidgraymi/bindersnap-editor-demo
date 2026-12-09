@@ -3,6 +3,12 @@ import { join } from "node:path";
 
 import { trackAttributes } from "./analytics";
 import { appUrl } from "./appLink";
+import {
+  CLOSED_CTA_LABEL,
+  closedBanner,
+  hosting,
+  type Hosting,
+} from "./hosting";
 
 /**
  * The bar and the footer every public page wears: the landing page, the
@@ -99,8 +105,26 @@ const escape = (text: string) =>
 const current = (href: string, path: string) =>
   path === href || path.startsWith(`${href}/`) ? ' aria-current="page"' : "";
 
+/**
+ * While Bindersnap is closed (`hosting.ts`), no page offers a way in: the
+ * account links go, and the one call to action asks for an address instead.
+ */
+const CLOSED_CTA: ChromeLink = { href: appUrl("/"), label: CLOSED_CTA_LABEL };
+
+function footerColumns(mode: Hosting): typeof FOOTER_COLUMNS {
+  if (mode === "hosted") return FOOTER_COLUMNS;
+  return FOOTER_COLUMNS.map((column) => ({
+    ...column,
+    links: column.links
+      .filter((link) => link !== SIGN_IN)
+      .map((link) =>
+        link.cta === "footer" ? { ...CLOSED_CTA, cta: "footer" } : link,
+      ),
+  }));
+}
+
 /** The bar, with the section `path` is in marked as the current one. */
-export function siteHeader(path: string): string {
+export function siteHeader(path: string, mode: Hosting = hosting()): string {
   const links = HEADER_LINKS.map(
     (link) =>
       `<a class="site-header-link site-header-secondary" href="${link.href}"${current(
@@ -108,26 +132,32 @@ export function siteHeader(path: string): string {
         path,
       )}>${escape(link.label)}</a>`,
   ).join("");
-  return `<header class="site-header">
+  const account =
+    mode === "closed"
+      ? `<a class="site-header-cta" href="${CLOSED_CTA.href}"${trackAttributes("cta_click", { cta: "nav" })}>${CLOSED_CTA.label}</a>`
+      : `<a class="site-header-link" href="${SIGN_IN.href}">${SIGN_IN.label}</a><a class="site-header-cta" href="${SIGN_UP.href}"${trackAttributes("cta_click", { cta: "nav" })}>${SIGN_UP.label}</a>`;
+  return `${mode === "closed" ? `${closedBanner()}\n` : ""}<header class="site-header">
   <div class="site-header-inner">
     <a class="site-logo" href="/"><span class="site-logo-mark">${LOGO_MARK}</span><span class="site-logo-name">Bindersnap</span></a>
-    <nav class="site-header-nav" aria-label="Site">${links}<a class="site-header-link" href="${SIGN_IN.href}">${SIGN_IN.label}</a><a class="site-header-cta" href="${SIGN_UP.href}"${trackAttributes("cta_click", { cta: "nav" })}>${SIGN_UP.label}</a></nav>
+    <nav class="site-header-nav" aria-label="Site">${links}${account}</nav>
   </div>
 </header>`;
 }
 
-export function siteFooter(): string {
-  const columns = FOOTER_COLUMNS.map(
-    (column) =>
-      `<div><h2>${escape(column.heading)}</h2><ul>${column.links
-        .map(
-          (link) =>
-            `<li><a href="${link.href}"${
-              link.cta ? trackAttributes("cta_click", { cta: link.cta }) : ""
-            }>${escape(link.label)}</a></li>`,
-        )
-        .join("")}</ul></div>`,
-  ).join("");
+export function siteFooter(mode: Hosting = hosting()): string {
+  const columns = footerColumns(mode)
+    .map(
+      (column) =>
+        `<div><h2>${escape(column.heading)}</h2><ul>${column.links
+          .map(
+            (link) =>
+              `<li><a href="${link.href}"${
+                link.cta ? trackAttributes("cta_click", { cta: link.cta }) : ""
+              }>${escape(link.label)}</a></li>`,
+          )
+          .join("")}</ul></div>`,
+    )
+    .join("");
   return `<footer class="site-footer">
   <div class="site-footer-inner">
     <div class="site-footer-brand">

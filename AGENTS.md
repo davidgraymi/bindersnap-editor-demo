@@ -108,7 +108,7 @@ bun run build         # Build the app and the site to dist/
 
 # Tests
 bun run test          # All unit tests (test:app + test:ops + test:seed)
-bun run test:app      # apps/app, apps/help, apps/legal, apps/site, packages/api-client, packages/editor, packages/utils, packages/ui-tokens
+bun run test:app      # apps/app, apps/closed, apps/help, apps/legal, apps/site, packages/api-client, packages/editor, packages/utils, packages/ui-tokens
 bun run test:ops      # services/api, services/feedback, services/uptime, scripts, infra/backups
 bun run test:seed     # The seed scenario and its documents
 bun run test:integration  # Playwright — starts and stops its own stack
@@ -139,7 +139,14 @@ the same PR.
 reports existing errors, most of them in tests. Run it on what you change and
 add no new errors to files you touch.
 
-Production deploys run themselves — `deploy-pyinfra.yml` on every push to `main`.
+**Bindersnap can be closed and reopened**: `bun run hosting closed|hosted`
+flips the `HOSTING` repository variable and does the AWS side. Closed,
+app.bindersnap.com is the closed page (`apps/closed`), the site offers no way
+in, and there is no host. See `docs/ops/hosting.md` before changing anything
+that reads `HOSTING`.
+
+Production deploys run themselves — `deploy-pyinfra.yml` on every push to
+`main`, except while Bindersnap is closed.
 To drive one by hand (Python, not Bun):
 
 ```bash

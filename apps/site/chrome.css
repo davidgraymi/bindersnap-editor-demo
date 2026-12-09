@@ -6,6 +6,29 @@
  * Requires bindersnap-tokens.css first.
  */
 
+/* ── Closed banner ───────────────────── */
+/* Above the bar while Bindersnap is closed (apps/site/hosting.ts). It scrolls
+   away; the bar stays sticky as always. */
+
+.site-closed-banner {
+  padding: var(--brand-space-2-5) var(--brand-page-padding-x);
+  background: var(--bs-surface-2);
+  border-bottom: 1px solid var(--bs-rule);
+  color: var(--bs-text-primary);
+  font-family: var(--brand-font-sans);
+  font-size: var(--brand-text-ui-sm);
+  text-align: center;
+}
+
+.site-closed-banner p {
+  margin: 0;
+}
+
+.site-closed-banner a {
+  color: var(--bs-coral-text);
+  font-weight: var(--brand-weight-medium);
+}
+
 /* ── Bar ─────────────────────────────── */
 
 .site-header {

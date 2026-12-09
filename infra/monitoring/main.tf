@@ -29,12 +29,12 @@ variable "project" {
 }
 
 variable "instance_id" {
-  description = "EC2 instance ID to scope the alarms to; override with the real instance ID for production"
+  description = "EC2 instance ID to scope the alarms to. Null while Bindersnap is closed (docs/ops/hosting.md): no host, so no host alarms."
   type        = string
-  default     = "i-0123456789abcdef0"
+  default     = null
 
   validation {
-    condition     = can(regex("^i-[0-9a-f]+$", var.instance_id))
+    condition     = var.instance_id == null || can(regex("^i-[0-9a-f]+$", var.instance_id))
     error_message = "instance_id must look like an EC2 instance ID, for example i-0123456789abcdef0."
   }
 }
@@ -63,6 +63,8 @@ variable "dlm_policy_id" {
 }
 
 locals {
+  # The host alarms exist only while there is a host.
+  hosted                 = var.instance_id != null
   alerts_topic_name      = "${var.project}-alerts"
   email_subscription     = var.alert_email != null && trimspace(var.alert_email) != ""
   status_alarm_name      = "${var.project}-instance-status-check-failed"
@@ -88,6 +90,8 @@ resource "aws_sns_topic_subscription" "email" {
 
 # Treat missing datapoints as breaching so a stopped instance still trips the uptime alarm.
 resource "aws_cloudwatch_metric_alarm" "status_check_failed" {
+  count = local.hosted ? 1 : 0
+
   alarm_name                = local.status_alarm_name
   alarm_description         = "Alert when the EC2 instance fails system or instance status checks"
   namespace                 = "AWS/EC2"
@@ -106,6 +110,8 @@ resource "aws_cloudwatch_metric_alarm" "status_check_failed" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_high_warning" {
+  count = local.hosted ? 1 : 0
+
   alarm_name                = local.cpu_warning_alarm_name
   alarm_description         = "Warn when EC2 CPU stays above 90 percent for 5 minutes"
   namespace                 = "AWS/EC2"
@@ -129,6 +135,8 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high_warning" {
 # InstanceId-only series exists only because cloudwatch-agent-config.json
 # aggregates on [InstanceId]; Maximum then reads the fullest mount.
 resource "aws_cloudwatch_metric_alarm" "disk_high" {
+  count = local.hosted ? 1 : 0
+
   alarm_name          = "${var.project}-instance-disk-high"
   alarm_description   = "Alert when disk usage exceeds 85% on any mount for 10+ minutes"
   namespace           = "Bindersnap"
@@ -216,6 +224,8 @@ resource "aws_cloudwatch_metric_alarm" "dlm_cross_region_copy_failed" {
 # ResticBackupSucceeded = 1 after every good hourly run. Two hours with none
 # means it is failing or not running at all, so missing data breaches.
 resource "aws_cloudwatch_metric_alarm" "restic_no_recent_backup" {
+  count = local.hosted ? 1 : 0
+
   alarm_name          = "${var.project}-backup-no-recent-restic"
   alarm_description   = "No successful restic backup to R2 in the last 2 hours"
   namespace           = "Bindersnap"
@@ -236,6 +246,8 @@ resource "aws_cloudwatch_metric_alarm" "restic_no_recent_backup" {
 # when the sidecar is down or logging errors. Fifteen minutes of 0, or of
 # silence, pages: the databases are no longer being replicated.
 resource "aws_cloudwatch_metric_alarm" "litestream_unhealthy" {
+  count = local.hosted ? 1 : 0
+
   alarm_name          = "${var.project}-backup-litestream-unhealthy"
   alarm_description   = "Litestream has not replicated cleanly for 15 minutes"
   namespace           = "Bindersnap"
@@ -254,6 +266,8 @@ resource "aws_cloudwatch_metric_alarm" "litestream_unhealthy" {
 
 # Memory usage alarm — bonus, since CW agent is already installed.
 resource "aws_cloudwatch_metric_alarm" "mem_high" {
+  count = local.hosted ? 1 : 0
+
   alarm_name          = "${var.project}-instance-mem-high"
   alarm_description   = "Alert when memory usage exceeds 90% for 10+ minutes"
   namespace           = "Bindersnap"
@@ -318,12 +332,12 @@ resource "aws_cloudwatch_metric_alarm" "stripe_webhook_5xx" {
 
 output "disk_high_alarm_name" {
   description = "CloudWatch alarm name for disk usage"
-  value       = aws_cloudwatch_metric_alarm.disk_high.alarm_name
+  value       = one(aws_cloudwatch_metric_alarm.disk_high[*].alarm_name)
 }
 
 output "mem_high_alarm_name" {
   description = "CloudWatch alarm name for memory usage"
-  value       = aws_cloudwatch_metric_alarm.mem_high.alarm_name
+  value       = one(aws_cloudwatch_metric_alarm.mem_high[*].alarm_name)
 }
 
 output "alerts_topic_arn" {
@@ -333,12 +347,12 @@ output "alerts_topic_arn" {
 
 output "status_check_alarm_name" {
   description = "CloudWatch alarm name for EC2 status checks"
-  value       = aws_cloudwatch_metric_alarm.status_check_failed.alarm_name
+  value       = one(aws_cloudwatch_metric_alarm.status_check_failed[*].alarm_name)
 }
 
 output "cpu_warning_alarm_name" {
   description = "CloudWatch alarm name for sustained CPU warning"
-  value       = aws_cloudwatch_metric_alarm.cpu_high_warning.alarm_name
+  value       = one(aws_cloudwatch_metric_alarm.cpu_high_warning[*].alarm_name)
 }
 
 output "alerts_email_subscription_arn" {
@@ -354,4 +368,36 @@ output "api_log_group_name" {
 output "stripe_webhook_5xx_alarm_name" {
   description = "CloudWatch alarm name for Stripe webhook 5xx responses"
   value       = aws_cloudwatch_metric_alarm.stripe_webhook_5xx.alarm_name
+}
+
+# Before instance_id could be null, the host alarms had no count.
+
+moved {
+  from = aws_cloudwatch_metric_alarm.status_check_failed
+  to   = aws_cloudwatch_metric_alarm.status_check_failed[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.cpu_high_warning
+  to   = aws_cloudwatch_metric_alarm.cpu_high_warning[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.disk_high
+  to   = aws_cloudwatch_metric_alarm.disk_high[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.restic_no_recent_backup
+  to   = aws_cloudwatch_metric_alarm.restic_no_recent_backup[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.litestream_unhealthy
+  to   = aws_cloudwatch_metric_alarm.litestream_unhealthy[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.mem_high
+  to   = aws_cloudwatch_metric_alarm.mem_high[0]
 }

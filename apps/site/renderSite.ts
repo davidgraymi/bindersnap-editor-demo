@@ -7,6 +7,7 @@ import { sendForm } from "./sendForm";
 import { SIGNUP_SOURCE_SCRIPT } from "./signupSource";
 import { shareHtml } from "./sharePage";
 import { appOrigin, appUrl } from "./appLink";
+import { CLOSED_CTA_LABEL, hosting } from "./hosting";
 import { renderHelpCss } from "../help/renderHelp";
 import { renderLegalBody } from "../legal/renderLegal";
 import {
@@ -225,7 +226,18 @@ export function wordCount(markdown: string): number {
  * The call to action at the foot of every page: the landing page's closing
  * card, so a page read from a search result ends where the landing page does.
  */
-const CTA = `<section class="site-closing" aria-labelledby="site-closing-heading">
+const CTA =
+  hosting() === "closed"
+    ? `<section class="site-closing" aria-labelledby="site-closing-heading">
+<div class="site-closing-card">
+<p class="site-closing-tag">Closed for now</p>
+<h2 id="site-closing-heading">Keep the approval record <em>with the policy.</em></h2>
+<p>Bindersnap is closed for now. Leave your email and we'll tell you when it reopens.</p>
+<a class="site-closing-button" href="${appUrl("/")}"${trackAttributes("cta_click", { cta: "closing" })}>${CLOSED_CTA_LABEL}</a>
+<p class="site-closing-hint">No account needed · We'll write once, when it reopens</p>
+</div>
+</section>`
+    : `<section class="site-closing" aria-labelledby="site-closing-heading">
 <div class="site-closing-card">
 <p class="site-closing-tag">Get started</p>
 <h2 id="site-closing-heading">Keep the approval record <em>with the policy.</em></h2>
@@ -251,7 +263,11 @@ function railHtml(
     .join("")}</ol></nav>
 <div class="site-rail-card">
 <p>Every version of every policy, and who approved each.</p>
-<a href="${appUrl("/-/signup")}"${trackAttributes("cta_click", { cta: "rail" })}>Try Bindersnap free</a>
+${
+  hosting() === "closed"
+    ? `<a href="${appUrl("/")}"${trackAttributes("cta_click", { cta: "rail" })}>${CLOSED_CTA_LABEL}</a>`
+    : `<a href="${appUrl("/-/signup")}"${trackAttributes("cta_click", { cta: "rail" })}>Try Bindersnap free</a>`
+}
 </div>`;
 }
 

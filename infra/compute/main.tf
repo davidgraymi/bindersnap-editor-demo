@@ -11,6 +11,12 @@
 #
 # To rebuild from scratch: terraform destroy && terraform apply
 # The EBS data volume is RETAINED on destroy to protect Gitea data.
+#
+# `hosted = false` is Bindersnap closed (docs/ops/hosting.md): no instance and
+# no data volume, nothing billing by the hour. `bun run hosting closed`
+# snapshots the volume and takes it out of state first, so prevent_destroy
+# still stands between a plain apply and the data. Reopening builds the
+# volume from that snapshot (data_volume_snapshot_id) and a fresh instance.
 
 terraform {
   required_version = ">= 1.0"
@@ -88,6 +94,12 @@ variable "data_volume_snapshot_id" {
   EOT
   type        = string
   default     = null
+}
+
+variable "hosted" {
+  description = "false while Bindersnap is closed: no instance, no data volume (docs/ops/hosting.md). infra/apply-all.sh sets it from HOSTING."
+  type        = bool
+  default     = true
 }
 
 variable "data_volume_device_name" {
@@ -224,6 +236,8 @@ resource "aws_iam_instance_profile" "instance" {
 # Retained on destroy to protect Gitea data.
 
 resource "aws_ebs_volume" "data" {
+  count = var.hosted ? 1 : 0
+
   availability_zone = data.aws_subnet.selected.availability_zone
   size              = var.data_volume_size_gb
   type              = "gp3"
@@ -246,6 +260,8 @@ resource "aws_ebs_volume" "data" {
 # ---------- EC2 Instance ----------
 
 resource "aws_instance" "app" {
+  count = var.hosted ? 1 : 0
+
   ami                    = local.ami_id
   instance_type          = var.instance_type
   subnet_id              = local.subnet_id
@@ -276,21 +292,39 @@ resource "aws_instance" "app" {
 }
 
 resource "aws_volume_attachment" "data" {
+  count = var.hosted ? 1 : 0
+
   device_name = var.data_volume_device_name
-  volume_id   = aws_ebs_volume.data.id
-  instance_id = aws_instance.app.id
+  volume_id   = aws_ebs_volume.data[0].id
+  instance_id = aws_instance.app[0].id
+}
+
+# Before `hosted`, these had no count; their state moves to index 0.
+moved {
+  from = aws_ebs_volume.data
+  to   = aws_ebs_volume.data[0]
+}
+
+moved {
+  from = aws_instance.app
+  to   = aws_instance.app[0]
+}
+
+moved {
+  from = aws_volume_attachment.data
+  to   = aws_volume_attachment.data[0]
 }
 
 # ---------- Outputs ----------
 
 output "instance_id" {
-  description = "EC2 instance ID (consumed by monitoring and CI modules)"
-  value       = aws_instance.app.id
+  description = "EC2 instance ID (consumed by monitoring and CI modules); null while closed"
+  value       = one(aws_instance.app[*].id)
 }
 
 output "instance_public_ip" {
   description = "Public IPv4 the instance uses for outbound traffic (accepts nothing inbound)"
-  value       = aws_instance.app.public_ip
+  value       = one(aws_instance.app[*].public_ip)
 }
 
 output "instance_role_name" {
@@ -309,6 +343,6 @@ output "security_group_id" {
 }
 
 output "data_volume_id" {
-  description = "EBS data volume ID (consumed by backups module for DLM tagging)"
-  value       = aws_ebs_volume.data.id
+  description = "EBS data volume ID (consumed by backups module for DLM tagging); null while closed"
+  value       = one(aws_ebs_volume.data[*].id)
 }

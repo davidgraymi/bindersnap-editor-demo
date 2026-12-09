@@ -12,6 +12,10 @@
  * `BUN_PUBLIC_*` variables are inlined into both bundles: the API's address,
  * where each origin finds the other (`BUN_PUBLIC_APP_URL`,
  * `BUN_PUBLIC_SITE_URL`), and the Turnstile keys.
+ *
+ * `BUN_PUBLIC_HOSTING=closed` builds Bindersnap closed (docs/ops/hosting.md):
+ * dist/app is the closed page (apps/closed) instead of the app, served at
+ * every address, and the site offers no way in (apps/site/hosting.ts).
  */
 import {
   cpSync,
@@ -26,6 +30,7 @@ import {
 import { join } from "node:path";
 
 import { withAnalyticsTag } from "../apps/site/analytics";
+import { closeLanding, hosting } from "../apps/site/hosting";
 
 const ROOT = join(import.meta.dir, "..");
 const DIST = join(ROOT, "dist");
@@ -112,8 +117,10 @@ function checkReferences(outDir: string): void {
 
 rmSync(DIST, { recursive: true, force: true });
 
-// The app.
-bundle("./apps/app/index.html", APP);
+const closed = hosting() === "closed";
+
+// The app, or while Bindersnap is closed, the page that says so.
+bundle(closed ? "./apps/closed/index.html" : "./apps/app/index.html", APP);
 cpSync(SHARED_PUBLIC, APP, { recursive: true });
 
 // The site: the landing page, then the icons and fonts it shares with the
@@ -121,13 +128,11 @@ cpSync(SHARED_PUBLIC, APP, { recursive: true });
 bundle("./apps/site/index.html", SITE);
 // The Google tag, as on every page of bindersnap.com (apps/site/analytics.ts).
 const landing = join(SITE, "index.html");
-writeFileSync(
-  landing,
-  withAnalyticsTag(
-    readFileSync(landing, "utf8"),
-    process.env.BINDERSNAP_GA_MEASUREMENT_ID,
-  ),
+const landingHtml = withAnalyticsTag(
+  readFileSync(landing, "utf8"),
+  process.env.BINDERSNAP_GA_MEASUREMENT_ID,
 );
+writeFileSync(landing, closed ? closeLanding(landingHtml) : landingHtml);
 for (const entry of readdirSync(SHARED_PUBLIC)) {
   if (APP_ONLY.has(entry)) continue;
   cpSync(join(SHARED_PUBLIC, entry), join(SITE, entry), { recursive: true });
@@ -137,4 +142,8 @@ run(["bun", "scripts/build-help.ts", SITE]);
 run(["bun", "scripts/build-legal.ts", SITE]);
 run(["bun", "scripts/build-site.ts", SITE]);
 
-console.log(`Built the app into ${APP} and the site into ${SITE}`);
+console.log(
+  closed
+    ? `Built Bindersnap closed: the closed page into ${APP} and the site into ${SITE}`
+    : `Built the app into ${APP} and the site into ${SITE}`,
+);

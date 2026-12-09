@@ -110,6 +110,23 @@ body::after {
   right: 0;
 }
 
+/* While Bindersnap is closed (apps/site/hosting.ts) the bar floats over the
+   top of the page, so the closed line sits at the foot of the screen instead,
+   and the page leaves room for it at its end. */
+#landing-content .site-closed-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--brand-z-nav);
+  border-top: 1px solid var(--bs-rule);
+  border-bottom: 0;
+}
+
+#landing-content:has(.site-closed-banner) {
+  padding-bottom: var(--brand-space-16);
+}
+
 /* ─────────────────────────────────────
    HERO
 ───────────────────────────────────── */

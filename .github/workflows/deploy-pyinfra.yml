@@ -90,9 +90,11 @@ jobs:
       - test
       - build
     # build is skipped on a rollback dispatch; still deploy as long as nothing
-    # actually failed and the test gate passed.
+    # actually failed and the test gate passed. Never while Bindersnap is
+    # closed (the HOSTING variable, docs/ops/hosting.md): there is no host.
     if: >-
       ${{ always()
+        && vars.HOSTING != 'closed'
         && needs.test.result == 'success'
         && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     timeout-minutes: 30

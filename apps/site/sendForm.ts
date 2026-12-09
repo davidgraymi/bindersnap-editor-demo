@@ -1,6 +1,7 @@
 import { publicEnv } from "../app/publicEnv";
 import { isSiteResource } from "../../packages/utils/siteResources";
 import { trackAttributes } from "./analytics";
+import { hosting } from "./hosting";
 
 /**
  * "Email it to me", beside a template's, a policy manual index's or the
@@ -30,12 +31,18 @@ export const SEND_FORM_PATH = "/site/resource-requests";
 /** The pages that offer it: the API accepts these and no others. */
 export const offersSendForm = isSiteResource;
 
-export function sendForm(resource: string, what: string): string {
+export function sendForm(
+  resource: string,
+  what: string,
+  mode = hosting(),
+): string {
   if (!isSiteResource(resource)) {
     throw new Error(
       `${resource} offers "Email it to me" but is not in packages/utils/siteResources.ts`,
     );
   }
+  // The API sends it, and while Bindersnap is closed there is no API.
+  if (mode === "closed") return "";
   return `<form class="site-send" id="send" method="post" action="${apiOrigin()}${SEND_FORM_PATH}">
 <input type="hidden" name="resource" value="${resource}">
 <label class="site-send-label" for="send-email">Or have ${what} emailed to you</label>
