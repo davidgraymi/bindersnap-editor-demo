@@ -41,7 +41,12 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["adding-documents", "choosing-approvers", "approvals"],
+    related: [
+      "first-document",
+      "adding-documents",
+      "choosing-approvers",
+      "approvals",
+    ],
   },
   {
     slug: "adding-documents",

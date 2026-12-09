@@ -16,6 +16,7 @@
 import { EXPLANATION } from "./help/explanation";
 import { HOW_TO } from "./help/howTo";
 import { REFERENCE } from "./help/reference";
+import { TUTORIAL } from "./help/tutorial";
 
 /**
  * - `tutorial`: a lesson. A newcomer does something real once, start to
@@ -94,6 +95,7 @@ export interface HelpGuide {
 }
 
 export const HELP_GUIDES: HelpGuide[] = [
+  ...TUTORIAL,
   ...HOW_TO,
   ...REFERENCE,
   ...EXPLANATION,

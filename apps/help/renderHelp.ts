@@ -241,7 +241,7 @@ export function renderHelpIndex(guides: readonly HelpGuide[]): string {
     hero: {
       eyebrow: "Help",
       title: "Help and guides",
-      lede: "Short answers to the questions everybody asks in their first week.",
+      lede: "Start with a ten-minute lesson, follow the steps for a job, look up a fact, or read why Bindersnap works the way it does.",
     },
     structuredData: [
       {
