@@ -30,6 +30,11 @@ export function closedBanner(): string {
   return `<div class="site-closed-banner" role="note"><p><strong>Bindersnap is coming soon.</strong> <a href="${appUrl("/")}">Join the early-access list</a> and be the first to know when it opens.</p></div>`;
 }
 
+/** `text` as a regular expression that matches it literally. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+}
+
 /**
  * The landing page, closed. It is a static `index.html` with its own copy of
  * the bar and the footer (`chrome.ts` builds every other page's), so the
@@ -43,7 +48,7 @@ export function closedBanner(): string {
  * link behind.
  */
 export function closeLanding(html: string): string {
-  const app = PRODUCTION_APP_URL.replace(/\./g, "\\.");
+  const app = escapeRegExp(PRODUCTION_APP_URL);
   const rewrites: [string, RegExp, string][] = [
     [
       "the banner above the bar",
