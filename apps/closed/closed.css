@@ -122,3 +122,10 @@ body {
   font-size: var(--brand-text-sm);
   line-height: 1.6;
 }
+
+.closed-lede code,
+.closed-done code {
+  font-family: var(--brand-font-mono);
+  overflow-wrap: anywhere;
+  color: var(--bs-text-primary);
+}

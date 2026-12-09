@@ -8,15 +8,15 @@ bun run hosting closed    # close it
 bun run hosting hosted    # reopen it
 ```
 
-|                      | Hosted                          | Closed                                                            |
-| -------------------- | ------------------------------- | ----------------------------------------------------------------- |
-| `app.bindersnap.com` | the app                         | the closed page at every address: an email form, no sign-in       |
-| `bindersnap.com`     | as it is                        | every page, a "closed for now" line; no Sign in, no trial buttons |
-| "Email it to me"     | on templates, manuals and tools | gone (the API that sends it is off)                               |
-| The EC2 host         | running                         | none                                                              |
-| The data volume      | attached                        | a snapshot tagged `Hosting=closed`                                |
-| Pushes to `main`     | deploy                          | build and test; the deploy job is skipped                         |
-| Uptime Worker        | checks `/healthz` every minute  | runs, checks nothing                                              |
+|                      | Hosted                          | Closed                                                                                |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| `app.bindersnap.com` | the app                         | the "coming soon" page at every address: an early-access form, no sign-in             |
+| `bindersnap.com`     | as it is                        | every page, a "coming soon" line; no Sign in, trial buttons become "Get early access" |
+| "Email it to me"     | on templates, manuals and tools | gone (the API that sends it is off)                                                   |
+| The EC2 host         | running                         | none                                                                                  |
+| The data volume      | attached                        | a snapshot tagged `Hosting=closed`                                                    |
+| Pushes to `main`     | deploy                          | build and test; the deploy job is skipped                                             |
+| Uptime Worker        | checks `/healthz` every minute  | runs, checks nothing                                                                  |
 
 ## The switch
 
@@ -80,12 +80,14 @@ storage, CloudTrail and GuardDuty on an idle account, and one CloudWatch alarm.
 Expect $2–3 a month. Cloudflare and GitHub are on free plans. The domain
 renews once a year as always.
 
-**The people who want it back** fill in the closed page's form. Each address
+**The people who want it** fill in the early-access form. Visitors see
+"coming soon", never "closed": the page leads with the problem Bindersnap
+solves and asks them to be first to know. Each address
 opens an issue labelled `waitlist` in the private feedback repository
 (`services/feedback/src/waitlist.ts`); GitHub emails you about each one. The
 count of open `waitlist` issues is the demand. The Privacy Policy (sections 3,
-5 and 8) says what happens to an address: kept until you write to say
-Bindersnap has reopened, then deleted.
+5 and 8) calls it the early-access list and says what happens to an address:
+kept until you write to say Bindersnap is open, then deleted.
 
 ## Reopening
 

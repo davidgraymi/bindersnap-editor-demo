@@ -23,11 +23,11 @@ export function hosting(): Hosting {
 }
 
 /** What the bar and the landing page offer in place of a free trial. */
-export const CLOSED_CTA_LABEL = "Get updates";
+export const CLOSED_CTA_LABEL = "Get early access";
 
 /** The line above the bar on every page of bindersnap.com while closed. */
 export function closedBanner(): string {
-  return `<div class="site-closed-banner" role="note"><p>Bindersnap is closed for now, so there's no signing in and no free trial. <a href="${appUrl("/")}">Leave your email</a> and we'll tell you when it reopens.</p></div>`;
+  return `<div class="site-closed-banner" role="note"><p><strong>Bindersnap is coming soon.</strong> <a href="${appUrl("/")}">Join the early-access list</a> and be the first to know when it opens.</p></div>`;
 }
 
 /**
@@ -79,12 +79,12 @@ export function closeLanding(html: string): string {
     [
       "the hero's button",
       /Start your 14-day free trial &rarr;/,
-      "Tell me when it reopens &rarr;",
+      "Get early access &rarr;",
     ],
     [
       "the closing section's button",
       /Start your 14-day free trial(\s*<\/button>)/,
-      "Tell me when it reopens$1",
+      "Get early access$1",
     ],
   ];
   let out = html;
@@ -104,6 +104,6 @@ export function closeLanding(html: string): string {
   }
   return out.replaceAll(
     hint,
-    "No account needed &middot; We'll write once, when it reopens",
+    "Coming soon &middot; One email when it opens, nothing else",
   );
 }

@@ -35,7 +35,7 @@ describe("the landing page, closed", () => {
     expect(closed.indexOf("site-closed-banner")).toBeLessThan(
       closed.indexOf('<header class="site-header">'),
     );
-    expect(closed).toContain("Tell me when it reopens");
+    expect(closed).toContain("Get early access");
   });
 
   test("a landing page whose markup moved fails the closed build", () => {
@@ -51,14 +51,14 @@ describe("every other page, closed", () => {
     expect(header).toContain("site-closed-banner");
     expect(header).not.toContain("/-/login");
     expect(header).not.toContain("/-/signup");
-    expect(header).toContain("Get updates");
+    expect(header).toContain("Get early access");
   });
 
   test("the footer has no Sign in and no Create an account", () => {
     const footer = siteFooter("closed");
     expect(footer).not.toContain("/-/login");
     expect(footer).not.toContain("Create an account");
-    expect(footer).toContain("Get updates");
+    expect(footer).toContain("Get early access");
   });
 
   test("hosted, the bar and footer are as they were", () => {

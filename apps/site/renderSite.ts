@@ -230,11 +230,11 @@ const CTA =
   hosting() === "closed"
     ? `<section class="site-closing" aria-labelledby="site-closing-heading">
 <div class="site-closing-card">
-<p class="site-closing-tag">Closed for now</p>
+<p class="site-closing-tag">Coming soon</p>
 <h2 id="site-closing-heading">Keep the approval record <em>with the policy.</em></h2>
-<p>Bindersnap is closed for now. Leave your email and we'll tell you when it reopens.</p>
+<p>Bindersnap keeps every policy's current version, every earlier one, and who approved each — ready when the surveyor asks. It opens soon. Be the first to know.</p>
 <a class="site-closing-button" href="${appUrl("/")}"${trackAttributes("cta_click", { cta: "closing" })}>${CLOSED_CTA_LABEL}</a>
-<p class="site-closing-hint">No account needed · We'll write once, when it reopens</p>
+<p class="site-closing-hint">Coming soon · One email when it opens, nothing else</p>
 </div>
 </section>`
     : `<section class="site-closing" aria-labelledby="site-closing-heading">
