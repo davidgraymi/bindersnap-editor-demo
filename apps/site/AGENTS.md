@@ -60,7 +60,19 @@ the lists in `chrome.ts`.
 The hero and the closing CTA each have one: `.email-row` (hero) and
 `.cta-email-row` (closing), from `landing.css` — an email input and a coral
 button in one rounded container with a coral focus ring, and a `.form-hint`
-line under it. The button signs up; there is no waitlist.
+line under it. The button signs up; there is no waitlist — except while
+Bindersnap is closed (`hosting.ts`, `docs/ops/hosting.md`), when the closed
+build rewrites the landing page's buttons and bar (`closeLanding`) and the
+boxes lead to the closed page, which takes the address.
+
+### Closed
+
+`BUN_PUBLIC_HOSTING=closed` builds the site with no way in: a line above the
+bar on every page (`closedBanner`), no Sign in, every trial button asking for
+an address instead (`CLOSED_CTA_LABEL`), and no "Email it to me". A new call
+to action that signs up must do the same: check `hosting()`, as `chrome.ts`,
+`renderSite.ts` and `sharePage.ts` do. `hosting.test.ts` holds the landing
+page to it.
 
 ### Section eyebrow
 

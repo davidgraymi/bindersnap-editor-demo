@@ -6,7 +6,7 @@
 
 import { EmailMessage } from "cloudflare:email";
 
-import { run, type Env as CheckEnv } from "./check";
+import { run, shouldCheck, type Env as CheckEnv } from "./check";
 
 interface Env extends CheckEnv {
   /** Email Routing's send_email binding. */
@@ -19,6 +19,7 @@ export default {
     env: Env,
     ctx: { waitUntil(promise: Promise<unknown>): void },
   ): void {
+    if (!shouldCheck(env)) return;
     ctx.waitUntil(
       run(env, (from, to, raw) =>
         env.ALERT_EMAIL.send(new EmailMessage(from, to, raw)),

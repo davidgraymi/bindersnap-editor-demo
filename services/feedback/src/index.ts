@@ -1,7 +1,9 @@
 /**
  * The feedback Worker: `POST https://feedback.bindersnap.com/` with a
  * {@link FeedbackReport}, and an issue opens in the private feedback
- * repository. `POST /errors` is error reports, in `errors.ts`.
+ * repository. `POST /errors` is error reports, in `errors.ts`, and
+ * `POST /waitlist` is the closed page's "Tell me when it reopens", in
+ * `waitlist.ts`.
  *
  * It runs on Cloudflare, not on the EC2 host, so a report still goes through
  * when the host is down — the time one matters most. It is allowed to by
@@ -21,6 +23,8 @@ import { allowedOrigin, corsHeaders, log, readCapped, reply } from "./http";
 import { feedbackIssue } from "./issue";
 import { feedbackReportSchema } from "./schema";
 import { verifyTurnstile } from "../../../packages/utils/turnstile";
+import { WAITLIST_PATH } from "../../../packages/utils/waitlist";
+import { handleWaitlist } from "./waitlist";
 
 /** Cloudflare's Rate Limiting binding; only the part used here. */
 export interface RateLimit {
@@ -69,7 +73,7 @@ export async function handle(
   const cors = corsHeaders(allowed);
 
   const path = new URL(request.url).pathname;
-  if (path !== "/" && path !== "/errors") {
+  if (path !== "/" && path !== "/errors" && path !== WAITLIST_PATH) {
     return reply(404, { error: "Not found." }, cors);
   }
   if (request.method === "OPTIONS") {
@@ -79,6 +83,9 @@ export async function handle(
     return reply(405, { error: "Send it with POST." }, cors);
   }
   if (path === "/errors") return handleErrorReport(request, env, cors, fetcher);
+  if (path === WAITLIST_PATH) {
+    return handleWaitlist(request, env, cors, allowed, fetcher);
+  }
 
   if (!allowed) {
     log("refused", { reason: "origin", origin });

@@ -94,4 +94,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
           STRIPE_TEST_API_KEY: ${{ secrets.STRIPE_TEST_API_KEY }}
+          # Closed, there is no host and no data volume, on purpose
+          # (docs/ops/hosting.md); plan against that, not against a host.
+          HOSTING: ${{ vars.HOSTING || 'hosted' }}
         run: infra/apply-all.sh drift

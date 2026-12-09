@@ -14,6 +14,11 @@ name: Deploy bindersnap.com and app.bindersnap.com (Cloudflare)
 #   var    SIGNUP_TURNSTILE_SITE_KEY — public; infra/edge/put-signup-turnstile-secret.sh
 #                                  prints it. Unset, signup shows no check, and
 #                                  production's API refuses every signup
+#
+# And the repository variable HOSTING: `closed` builds Bindersnap closed —
+# app.bindersnap.com is the closed page, and the site offers no way in
+# (docs/ops/hosting.md). Unset or anything else is the site as it is.
+# `bun run hosting` sets it and runs this workflow.
 
 on:
   push:
@@ -73,6 +78,8 @@ jobs:
           BUN_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           # The signup form's own widget; the API holds its secret.
           BUN_PUBLIC_SIGNUP_TURNSTILE_SITE_KEY: ${{ vars.SIGNUP_TURNSTILE_SITE_KEY }}
+          # hosted or closed (apps/site/hosting.ts).
+          BUN_PUBLIC_HOSTING: ${{ vars.HOSTING }}
         run: |
           export BUN_PUBLIC_APP_VERSION="$(jq -r .version package.json)"
           bun run build

@@ -32,6 +32,16 @@ export interface Env {
   /** Secret: `wrangler secret put ALERT_TO`. A verified Email Routing destination. */
   ALERT_TO: string;
   STATE: StateStore;
+  /**
+   * `closed` while Bindersnap is closed on purpose (docs/ops/hosting.md),
+   * from `uptime-worker.yml`. Then there is nothing to check.
+   */
+  HOSTING?: string;
+}
+
+/** Whether to check at all: never while Bindersnap is closed. */
+export function shouldCheck(env: Pick<Env, "HOSTING">): boolean {
+  return env.HOSTING?.trim().toLowerCase() !== "closed";
 }
 
 export type SendRaw = (from: string, to: string, raw: string) => Promise<void>;

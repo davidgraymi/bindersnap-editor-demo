@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { analyticsTag, trackAttributes } from "./analytics";
 import { appUrl } from "./appLink";
+import { CLOSED_CTA_LABEL, hosting } from "./hosting";
 import { SIGNUP_SOURCE_SCRIPT } from "./signupSource";
 
 /**
@@ -107,7 +108,11 @@ ${analyticsTag(measurementId, FLYER_PATH)}`;
   const bar = `<nav class="flyer-bar" aria-label="Flyer">
 <a class="flyer-link" href="${ONE_PAGER_PDF}" download${trackAttributes("share_click", { method: "flyer_pdf" })}>Download the PDF</a>
 <a class="flyer-link" href="${shareMailto()}"${trackAttributes("share_click", { method: "flyer_email" })}>Email it to someone</a>
-<a class="flyer-cta" href="${appUrl("/-/signup")}"${trackAttributes("cta_click", { cta: "flyer" })}>Start free trial</a>
+${
+  hosting() === "closed"
+    ? `<a class="flyer-cta" href="${appUrl("/")}"${trackAttributes("cta_click", { cta: "flyer" })}>${CLOSED_CTA_LABEL}</a>`
+    : `<a class="flyer-cta" href="${appUrl("/-/signup")}"${trackAttributes("cta_click", { cta: "flyer" })}>Start free trial</a>`
+}
 </nav>`;
   return source
     .replace(tokenLink, () => head)

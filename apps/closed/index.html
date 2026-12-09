@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      What app.bindersnap.com serves while Bindersnap is closed (HOSTING=closed,
+      docs/ops/hosting.md): this one page, at every address, so a bookmark to
+      /-/login or a link to /-/signup lands here and nobody can sign in. The
+      build puts it in dist/app in place of the app (scripts/build.ts).
+    -->
+    <script>
+      if (window.self !== window.top) {
+        document.documentElement.style.display = "none";
+      }
+    </script>
+    <title>Bindersnap — coming soon</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="../app/public/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="../app/public/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../app/public/apple-touch-icon.png" />
+    <style>
+      @import url("/fonts/fonts.css");
+    </style>
+    <link rel="stylesheet" href="@ui/css" />
+    <link rel="stylesheet" href="./closed.css" />
+    <script>
+      (function () {
+        var s = null;
+        try {
+          s = localStorage.getItem("bs-theme");
+        } catch (e) {
+          // Storage refused (private browsing): follow the system.
+        }
+        var p = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute(
+          "data-theme",
+          s || (p ? "dark" : "light"),
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="closed">
+      <a class="closed-logo" href="https://bindersnap.com">
+        <svg
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+          class="closed-logo-mark"
+        >
+          <rect
+            x="2"
+            y="1"
+            width="9"
+            height="13"
+            rx="1.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+          <rect
+            x="6"
+            y="4"
+            width="9"
+            height="13"
+            rx="1.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+        </svg>
+        <span>Bindersnap</span>
+      </a>
+
+      <p class="bs-eyebrow">Coming soon</p>
+      <h1>
+        The surveyor asks which version you approved. Soon you'll show them.
+      </h1>
+      <p class="closed-lede">
+        No more <code>IC_Policy_FINAL_APPROVED_Mar14.docx</code>. Bindersnap
+        keeps every policy's current version, every earlier one, and who
+        approved each, ready when the surveyor asks. Join the early-access list
+        and be the first to know when it opens.
+      </p>
+
+      <form class="closed-form" id="waitlist" novalidate>
+        <label class="closed-label" for="waitlist-email">Your work email</label>
+        <input
+          class="bs-input"
+          id="waitlist-email"
+          name="email"
+          type="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+          placeholder="you@yourclinic.org"
+        />
+        <label class="closed-label" for="waitlist-note"
+          >What would you use it for?
+          <span class="closed-optional">Optional</span></label
+        >
+        <textarea
+          class="bs-input"
+          id="waitlist-note"
+          name="note"
+          rows="3"
+          maxlength="2000"
+          placeholder="Our survey is in the spring, and our policies live in a shared drive."
+        ></textarea>
+        <div class="closed-turnstile" id="waitlist-turnstile"></div>
+        <button class="bs-btn bs-btn-primary" type="submit">
+          Get early access
+        </button>
+        <p class="closed-error" id="waitlist-error" role="alert" hidden></p>
+        <p class="closed-hint">
+          One email when Bindersnap opens. Nothing else.
+          <a href="https://bindersnap.com/legal/privacy">Privacy</a>
+        </p>
+      </form>
+
+      <div class="closed-done" id="waitlist-done" role="status" hidden>
+        <h2>You're on the list.</h2>
+        <p>
+          We'll write to <strong id="waitlist-done-email"></strong> the day
+          Bindersnap opens. Know someone else drowning in
+          <code>_FINAL_v2</code> files? Send them here.
+        </p>
+      </div>
+
+      <p class="closed-account">
+        Already had an account? Your documents and their approval records are
+        kept safe. Write to
+        <a href="mailto:david@bindersnap.com">david@bindersnap.com</a> and we'll
+        send you a copy.
+      </p>
+    </main>
+    <script type="module" src="./closed.ts"></script>
+  </body>
+</html>

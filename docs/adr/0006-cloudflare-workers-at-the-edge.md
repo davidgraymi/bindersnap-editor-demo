@@ -76,12 +76,12 @@ Worker's.
 
 ### Workers today
 
-| Worker                | Code of ours | What it does                                                                                                                     |
-| --------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `bindersnap-site`     | none         | Serves `dist/site` (landing, marketing, help, legal) on `bindersnap.com`                                                         |
-| `bindersnap-app`      | none         | Serves `dist/app` (the SPA) on `app.bindersnap.com`                                                                              |
-| `bindersnap-feedback` | yes          | Turns a feedback report into an issue in the private feedback repo, and an error report into an issue in the private errors repo |
-| `bindersnap-uptime`   | yes          | Checks `api.bindersnap.com/healthz` every minute; emails down and up                                                             |
+| Worker                | Code of ours | What it does                                                                                                                                                                                                                                |
+| --------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bindersnap-site`     | none         | Serves `dist/site` (landing, marketing, help, legal) on `bindersnap.com`                                                                                                                                                                    |
+| `bindersnap-app`      | none         | Serves `dist/app` (the SPA) on `app.bindersnap.com`                                                                                                                                                                                         |
+| `bindersnap-feedback` | yes          | Turns a feedback report into an issue in the private feedback repo, and an error report into an issue in the private errors repo. While Bindersnap is closed, an address from the closed page into a `waitlist` issue (docs/ops/hosting.md) |
+| `bindersnap-uptime`   | yes          | Checks `api.bindersnap.com/healthz` every minute; emails down and up                                                                                                                                                                        |
 
 ## The Feedback Worker
 

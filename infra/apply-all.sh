@@ -11,6 +11,13 @@
 #                           # apply, change nothing, exit 2 if any has drifted
 #                           # (.github/workflows/terraform-drift.yml runs this)
 #
+# Hosted or closed (docs/ops/hosting.md): HOSTING=hosted|closed, or read from
+# the repository's HOSTING variable with `gh` when it is not exported. Closed,
+# the compute module keeps no instance and no data volume, and the modules
+# that point at them (backups, monitoring) leave them out. A closed account
+# reopens with DATA_VOLUME_SNAPSHOT_ID set to the snapshot `bun run hosting
+# closed` took; `bun run hosting hosted` does all of that.
+#
 # Prerequisites:
 #   1. infra/state/ already applied (bun run tf:bootstrap)
 #   2. infra/state/backend.hcl exists with real values
@@ -28,6 +35,26 @@ case "${ACTION}" in
   *) echo "Usage: $0 [apply|plan|drift|init]"; exit 1 ;;
 esac
 BACKEND_CONFIG="${SCRIPT_DIR}/state/backend.hcl"
+
+# hosted or closed. Never guessed: applying "hosted" to a closed account
+# would build a host around an empty disk.
+resolve_hosting() {
+  if [[ -z "${HOSTING:-}" ]]; then
+    if ! HOSTING="$(gh variable get HOSTING 2>/dev/null)"; then
+      if gh variable list >/dev/null 2>&1; then
+        HOSTING="hosted" # The variable was never set: Bindersnap as it always was.
+      else
+        echo "ERROR: export HOSTING=hosted or HOSTING=closed (docs/ops/hosting.md)."
+        echo "  It is read from the repository's HOSTING variable with gh otherwise, and gh could not read it."
+        exit 1
+      fi
+    fi
+  fi
+  case "${HOSTING}" in
+    hosted | closed) ;;
+    *) echo "ERROR: HOSTING must be hosted or closed, not '${HOSTING}'."; exit 1 ;;
+  esac
+}
 
 if [[ ! -f "$BACKEND_CONFIG" ]]; then
   echo "ERROR: ${BACKEND_CONFIG} not found."
@@ -227,6 +254,14 @@ fi
 
 DRIFTED=()
 
+resolve_hosting
+if [[ "${HOSTING}" == "closed" ]]; then
+  HOSTED_TF="false"
+else
+  HOSTED_TF="true"
+fi
+echo "  Hosting: ${HOSTING}"
+
 # Asks for a token that is not exported, without echoing it, when a person is
 # at the terminal. CI has no terminal and falls through to the checks below.
 prompt_secret() {
@@ -270,7 +305,7 @@ tf_run_billing_test() {
 # --- Plan mode: each module plans independently using its own tfvars ---
 if [[ "$ACTION" == "plan" ]]; then
   tf_run "account-baseline"
-  tf_run "compute"
+  tf_run "compute" "hosted=${HOSTED_TF}"
   tf_run "billing"
   tf_run_billing_test
   tf_run "secrets"
@@ -294,13 +329,37 @@ tf_run "account-baseline"
 
 # 1. Compute (no upstream deps — host configuration is applied by the pyinfra
 #    deploy after the instance exists, not by Terraform)
-tf_run "compute"
+COMPUTE_VARS=("hosted=${HOSTED_TF}")
+if [[ -n "${DATA_VOLUME_SNAPSHOT_ID:-}" ]]; then
+  COMPUTE_VARS+=("data_volume_snapshot_id=${DATA_VOLUME_SNAPSHOT_ID}")
+fi
+
+# Hosted with no data volume in state (closed, or one forgotten for a restore)
+# would get a new, empty one. Only build it from a snapshot.
+if [[ "$ACTION" == "apply" && "${HOSTING}" == "hosted" && -z "${DATA_VOLUME_SNAPSHOT_ID:-}" ]]; then
+  tf_init "compute"
+  if ! terraform -chdir="${SCRIPT_DIR}/compute" state list 2>/dev/null \
+    | grep -qE '^aws_ebs_volume\.data(\[0\])?$'; then
+    echo "ERROR: compute has no data volume in its state, and DATA_VOLUME_SNAPSHOT_ID is not set."
+    echo "  Applying would build the host around an empty disk. Reopen with \`bun run hosting hosted\`,"
+    echo "  or set DATA_VOLUME_SNAPSHOT_ID (docs/ops/restore.md)."
+    exit 1
+  fi
+fi
+
+tf_run "compute" "${COMPUTE_VARS[@]}"
 
 INSTANCE_ID="$(tf_output compute instance_id)"
 INSTANCE_ROLE="$(tf_output compute instance_role_name)"
 DATA_VOLUME_ID="$(tf_output compute data_volume_id)"
 
-if [[ -z "$INSTANCE_ID" || -z "$INSTANCE_ROLE" || -z "$DATA_VOLUME_ID" ]]; then
+if [[ "${HOSTING}" == "closed" ]]; then
+  if [[ -z "$INSTANCE_ROLE" ]]; then
+    echo "ERROR: compute module applied but instance_role_name is missing."
+    exit 1
+  fi
+  echo "  Compute: closed, no instance and no data volume. role=${INSTANCE_ROLE}"
+elif [[ -z "$INSTANCE_ID" || -z "$INSTANCE_ROLE" || -z "$DATA_VOLUME_ID" ]]; then
   echo "ERROR: compute module applied but outputs are missing."
   echo "  instance_id=${INSTANCE_ID:-<empty>}"
   echo "  instance_role_name=${INSTANCE_ROLE:-<empty>}"
@@ -308,7 +367,9 @@ if [[ -z "$INSTANCE_ID" || -z "$INSTANCE_ROLE" || -z "$DATA_VOLUME_ID" ]]; then
   exit 1
 fi
 
-echo "  Compute outputs: instance=${INSTANCE_ID} role=${INSTANCE_ROLE} volume=${DATA_VOLUME_ID}"
+if [[ "${HOSTING}" == "hosted" ]]; then
+  echo "  Compute outputs: instance=${INSTANCE_ID} role=${INSTANCE_ROLE} volume=${DATA_VOLUME_ID}"
+fi
 
 # 2. Billing (Stripe: the product, the writer-seat price, the webhook endpoint
 #    and the portal). No AWS inputs; before secrets, which stores its price ID.
@@ -340,8 +401,8 @@ if [[ "$ACTION" == "apply" ]]; then
   "${SCRIPT_DIR}/secrets/put-secrets.sh"
 fi
 
-if [[ "$ACTION" == "drift" ]]; then
-  : # read-only: never bootstrap
+if [[ "$ACTION" == "drift" || "${HOSTING}" == "closed" ]]; then
+  : # read-only, or no host to bootstrap
 elif needs_service_token_bootstrap "${SSM_PATH}"; then
   bootstrap_service_token_via_ssm "${INSTANCE_ID}"
 else
@@ -349,9 +410,11 @@ else
 fi
 
 # 4. Backups (needs instance role + volume ID)
-tf_run "backups" \
-  "ec2_instance_role_name=${INSTANCE_ROLE}" \
-  "gitea_data_volume_id=${DATA_VOLUME_ID}"
+BACKUP_VARS=("ec2_instance_role_name=${INSTANCE_ROLE}")
+if [[ "${HOSTING}" == "hosted" ]]; then
+  BACKUP_VARS+=("gitea_data_volume_id=${DATA_VOLUME_ID}")
+fi
+tf_run "backups" "${BACKUP_VARS[@]}"
 
 LITESTREAM_BUCKET="$(tf_output backups litestream_bucket_name)"
 DLM_POLICY_ID="$(tf_output backups dlm_policy_id)"
@@ -371,7 +434,13 @@ if [[ -z "$DLM_POLICY_ID" ]]; then
   echo "  Refusing to apply monitoring: it would remove the backup alarms."
   exit 1
 fi
-tf_run "monitoring" "instance_id=${INSTANCE_ID}" "dlm_policy_id=${DLM_POLICY_ID}"
+# Closed: no host alarms, and no snapshot alarms either, since no volume is
+# left for the policy to snapshot and "no recent snapshot" would fire for good.
+if [[ "${HOSTING}" == "hosted" ]]; then
+  tf_run "monitoring" "instance_id=${INSTANCE_ID}" "dlm_policy_id=${DLM_POLICY_ID}"
+else
+  tf_run "monitoring"
+fi
 
 # 7. CI (SPA bucket + CloudFront dist come from tfvars — no upstream module yet)
 tf_run "ci"

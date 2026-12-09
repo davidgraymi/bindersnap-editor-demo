@@ -3,9 +3,11 @@ import { join, relative } from "node:path";
 
 import { file, serve } from "bun";
 import appIndex from "./apps/app/index.html";
+import closedIndex from "./apps/closed/index.html";
 import landingIndex from "./apps/site/index.html";
 import { HELP_GUIDES } from "./apps/app/helpGuides";
 import { appUrl } from "./apps/site/appLink";
+import { hosting } from "./apps/site/hosting";
 import { helpContentType, helpFiles } from "./apps/help/renderHelp";
 import { readLegalDocuments } from "./apps/legal/legalDocuments";
 import { legalFiles } from "./apps/legal/renderLegal";
@@ -146,7 +148,9 @@ serve({
   port: appPort,
   routes: {
     ...publicFiles,
-    "/*": appIndex,
+    // BUN_PUBLIC_HOSTING=closed: the closed page at every address, as
+    // app.bindersnap.com serves it while Bindersnap is closed.
+    "/*": hosting() === "closed" ? closedIndex : appIndex,
   },
   development,
 });

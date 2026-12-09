@@ -22,6 +22,7 @@ on:
       - "packages/utils/feedbackReport.ts"
       - "packages/utils/errorReport.ts"
       - "packages/utils/turnstile.ts"
+      - "packages/utils/waitlist.ts"
       - "bun.lock"
       - ".github/workflows/feedback-worker.yml"
       - ".github/actions/setup-bun/**"
