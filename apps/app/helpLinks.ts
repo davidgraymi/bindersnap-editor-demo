@@ -30,7 +30,10 @@ export type HelpGuideSlug =
   | "notifications"
   | "drafts"
   | "access-and-approval"
-  | "the-record";
+  | "the-record"
+  | "organizing"
+  | "word-and-pdf"
+  | "choosing-approvers";
 
 /** A guide's page, or one section of it by its heading. */
 export function helpHref(guide?: HelpGuideSlug, heading?: string): string {
@@ -91,7 +94,7 @@ export function guideForRoute(
           return "people";
         case "sign-off":
         case "change-requests":
-          return "approvals";
+          return "choosing-approvers";
         default:
           return null;
       }

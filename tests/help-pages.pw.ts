@@ -98,7 +98,7 @@ test("the app opens help in a new tab", async ({ page }) => {
 test("help opens the guide about the page you are on", async ({ page }) => {
   await signInAsAlice(page);
   await page.goto("/-/changes");
-  const help = page.getByRole("link", { name: /^Help: Reviewing a change/ });
+  const help = page.getByRole("link", { name: /^Help: Review a change/ });
   await expect(help).toHaveAttribute("target", "_blank");
 
   const [tab] = await Promise.all([
@@ -108,7 +108,7 @@ test("help opens the guide about the page you are on", async ({ page }) => {
   await tab.waitForLoadState();
   await expect(tab).toHaveURL(`${SITE_BASE_URL}/help/reviewing`);
   await expect(
-    tab.getByRole("heading", { level: 1, name: "Reviewing a change" }),
+    tab.getByRole("heading", { level: 1, name: "Review a change" }),
   ).toBeVisible();
   // Every other guide is one click away from there.
   await expect(

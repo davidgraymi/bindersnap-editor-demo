@@ -56,7 +56,7 @@ describe("help from where the question comes up", () => {
     expect(guideAt("/riverside-health/corporate/-/history")).toBe("finding");
     expect(
       guideAt("/riverside-health/corporate/-/settings/change-requests"),
-    ).toBe("approvals");
+    ).toBe("choosing-approvers");
     expect(
       guideAt("/riverside-health/corporate/-/blob/main/finance/travel-policy"),
     ).toBe("exporting");
@@ -83,6 +83,9 @@ describe("help from where the question comes up", () => {
       "drafts",
       "access-and-approval",
       "the-record",
+      "organizing",
+      "word-and-pdf",
+      "choosing-approvers",
     ];
     for (const slug of picked) expect(slugs.has(slug)).toBe(true);
     expect(slugs.size).toBe(picked.length);
