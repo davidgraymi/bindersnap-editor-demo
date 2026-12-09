@@ -80,6 +80,9 @@ describe("help from where the question comes up", () => {
       "finding",
       "people",
       "notifications",
+      "drafts",
+      "access-and-approval",
+      "the-record",
     ];
     for (const slug of picked) expect(slugs.has(slug)).toBe(true);
     expect(slugs.size).toBe(picked.length);

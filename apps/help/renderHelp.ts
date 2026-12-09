@@ -199,6 +199,24 @@ const STILL_STUCK = `<aside class="help-stuck" aria-label="Still stuck?">
 <p>Ask us. In Bindersnap, choose <strong>Send feedback</strong> at the foot of the sidebar and write your question. It reaches the people who build Bindersnap, along with the page you were on, so you do not have to explain where you were.</p>
 </aside>`;
 
+/**
+ * The guides to read next. A page keeps to its kind — a how-to guide gives
+ * steps, not reasons — so this is where it leads to the rest.
+ */
+function relatedGuides(guide: HelpGuide, guides: readonly HelpGuide[]): string {
+  const found = (guide.related ?? [])
+    .map((slug) => guides.find((entry) => entry.slug === slug))
+    .filter((entry): entry is HelpGuide => entry !== undefined);
+  if (found.length === 0) return "";
+  const links = found
+    .map(
+      (entry) =>
+        `<li><a href="${helpHref(entry.slug)}">${escape(entry.title)}</a><span>${escape(kindHeading(entry))}</span></li>`,
+    )
+    .join("");
+  return `<nav class="help-related" aria-labelledby="help-related-title"><h2 id="help-related-title">Read next</h2><ul>${links}</ul></nav>\n`;
+}
+
 export function renderHelpIndex(guides: readonly HelpGuide[]): string {
   const groups = guidesByKind(guides)
     .map(({ kind, guides: inKind }) => {
@@ -300,7 +318,7 @@ export function renderHelpGuide(
     body: `${onThisPage(guide)}<article>
 ${guide.sections.map(sectionHtml).join("\n")}
 </article>
-${STILL_STUCK}
+${relatedGuides(guide, guides)}${STILL_STUCK}
 <nav class="help-pager" aria-label="More guides">${pager}</nav>`,
   });
 }
@@ -309,7 +327,10 @@ function kindHeading(guide: HelpGuide): string {
   return HELP_KINDS.find((entry) => entry.kind === guide.kind)?.heading ?? "";
 }
 
-export function renderGuideMarkdown(guide: HelpGuide): string {
+export function renderGuideMarkdown(
+  guide: HelpGuide,
+  guides: readonly HelpGuide[] = [],
+): string {
   const lines = [`# ${guide.title}`, "", guide.summary, ""];
   for (const section of guide.sections) {
     lines.push(`## ${section.heading}`, "");
@@ -325,6 +346,16 @@ export function renderGuideMarkdown(guide: HelpGuide): string {
     for (const paragraph of section.paragraphs ?? []) {
       lines.push(paragraph, "");
     }
+  }
+  const related = (guide.related ?? [])
+    .map((slug) => guides.find((entry) => entry.slug === slug))
+    .filter((entry): entry is HelpGuide => entry !== undefined);
+  if (related.length > 0) {
+    lines.push("## Read next", "");
+    for (const entry of related) {
+      lines.push(`- [${entry.title}](${SITE}${helpHref(entry.slug)}.md)`);
+    }
+    lines.push("");
   }
   return lines.join("\n");
 }
@@ -365,7 +396,7 @@ export function helpFiles(guides: readonly HelpGuide[]): Map<string, string> {
   ]);
   for (const guide of guides) {
     files.set(helpHref(guide.slug), renderHelpGuide(guide, guides));
-    files.set(`${helpHref(guide.slug)}.md`, renderGuideMarkdown(guide));
+    files.set(`${helpHref(guide.slug)}.md`, renderGuideMarkdown(guide, guides));
   }
   return files;
 }
@@ -494,6 +525,20 @@ a { color: inherit; }
   text-decoration: none;
 }
 .help-toc a:hover { color: var(--bs-coral-text); text-decoration: underline; }
+.help-related { margin-top: var(--brand-space-12); }
+.help-main .help-related h2 {
+  margin: 0 0 var(--brand-space-3);
+  font-size: var(--brand-text-body-lg);
+}
+.help-related ul { list-style: none; margin: 0; padding: 0; }
+.help-related li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--brand-space-4);
+  padding: var(--brand-space-2) 0;
+  border-top: 1px solid var(--bs-rule);
+}
+.help-related span { color: var(--bs-text-muted); font-size: var(--brand-text-sm); }
 .help-stuck {
   margin-top: var(--brand-space-12);
   padding: var(--brand-space-5) var(--brand-space-6);

@@ -13,6 +13,8 @@
  * `docs/design/help-diataxis.md`.
  */
 
+import { EXPLANATION } from "./help/explanation";
+
 /**
  * - `tutorial`: a lesson. A newcomer does something real once, start to
  *   finish, and learns by doing it.
@@ -81,6 +83,12 @@ export interface HelpGuide {
   title: string;
   summary: string;
   sections: HelpSection[];
+  /**
+   * Guides to read next, by slug: a how-to guide's explanation, an
+   * explanation's how-to guides. Listed under the guide, so a page keeps to
+   * its kind and still leads to the rest.
+   */
+  related?: string[];
 }
 
 export const HELP_GUIDES: HelpGuide[] = [
@@ -213,55 +221,6 @@ export const HELP_GUIDES: HelpGuide[] = [
         heading: "Picking a draft up later, or throwing it away",
         paragraphs: [
           "Drafts in the sidebar lists every draft you have, in every binder, with the ones you have not proposed yet first. Open one to carry on. To throw away a draft that has not been proposed, open it and choose Discard in the bar at the foot of the page. A proposed draft is closed from its change request instead.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "approvals",
-    kind: "explanation",
-    title: "How a change becomes the record",
-    summary:
-      "Propose, review, approve, publish — and why nobody can skip a step.",
-    sections: [
-      {
-        heading: "The path every change takes",
-        steps: [
-          "Someone proposes a change: a new document, a new version, a rename.",
-          "The reviewers read exactly what changed, comment, and approve or ask for changes.",
-          "Once it has the approvals the binder needs, anyone who can publish publishes it.",
-          "The new version is on the record, with who approved it and when, for good.",
-        ],
-      },
-      {
-        heading: "How many approvals",
-        paragraphs: [
-          "A new binder needs no approvals, so you can publish your own changes straight away while you move in.",
-          "When colleagues should sign off first, set how many approvals a change needs, and who can give them, in the binder's Settings, under Change requests. The binder's admin can change both at any time, and every change is recorded. Nobody can approve their own change, so a binder needing one approval needs one other approver.",
-          "Whatever the number, a reviewer you ask holds the change until they answer, and one who asks for changes holds it until they are happy.",
-        ],
-      },
-      {
-        heading: "Who approves changes",
-        paragraphs: [
-          "Only a binder's approvers can approve its changes. Choose them in the binder's Settings, under Change requests, in the Every change row beside the number, or when you create the binder: groups, people, or both. The list shows everyone in your organization; only people and groups with access to the binder can be chosen. To choose someone else, give them access on the People & access tab first. Ask for 3 approvals from your Board, and nothing is published until three board members approve. Everyone else with access can still review and comment.",
-          "A new binder has no approvers and needs no approvals, so you can publish while you move in. Choose approvers before you raise the number, or nothing can be published.",
-          "The number is shared across everyone you choose. 3 from the Board and the medical staff means any 3 of them together, not 3 from each. To make sure one group always signs off, add a sign-off rule for it as well.",
-        ],
-      },
-      {
-        heading: "Who signs off on a folder or a document",
-        paragraphs: [
-          "Every binder, folder and document page shows Who signs off here: the rules set on that place, and the ones it inherits from the folders above it and the binder.",
-          "To change them, choose Edit. With a folder or document open in the editor, the panel on the right lists who signs off there; add a group or a person, or take one off. Each change goes into your draft, like a rename, and is reviewed like any change: whoever signs off on changes to who signs off has to approve it.",
-          "A new rule starts with the next change after it is published. The change that adds it is approved under the rules already in force.",
-          "Every published version records the rule it met: how many approvals it needed, whose counted, and who gave them.",
-        ],
-      },
-      {
-        heading: "If the document changes after it was approved",
-        paragraphs: [
-          "By default, a new version clears the approvals already given — people approved what they read, not what came after. You can turn that off in the binder's Settings: under Change requests, it is in Before publishing. The change is recorded.",
         ],
       },
     ],
@@ -488,6 +447,7 @@ export const HELP_GUIDES: HelpGuide[] = [
       },
     ],
   },
+  ...EXPLANATION,
 ];
 
 /**
