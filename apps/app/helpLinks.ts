@@ -33,7 +33,12 @@ export type HelpGuideSlug =
   | "the-record"
   | "organizing"
   | "word-and-pdf"
-  | "choosing-approvers";
+  | "choosing-approvers"
+  | "roles"
+  | "change-states"
+  | "binder-settings"
+  | "files"
+  | "words";
 
 /** A guide's page, or one section of it by its heading. */
 export function helpHref(guide?: HelpGuideSlug, heading?: string): string {
@@ -74,7 +79,7 @@ export function guideForRoute(
     case "documents":
       return "finding";
     case "billing":
-      return "people";
+      return "roles";
     case "organization":
       if (route.tab === "people") return "people";
       if (route.tab === "changes") return "reviewing";
@@ -95,6 +100,8 @@ export function guideForRoute(
         case "sign-off":
         case "change-requests":
           return "choosing-approvers";
+        case "settings":
+          return "binder-settings";
         default:
           return null;
       }

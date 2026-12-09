@@ -135,7 +135,7 @@ export function OrganizationPeople({ org }: OrganizationPeopleProps) {
           administers a binder, are paid seats
           {seats.unit ? ` at ${seats.unit}` : ""}, counted once. Reviewers and
           readers are free.{" "}
-          <HelpLink guide="people" section="Who costs a seat">
+          <HelpLink guide="roles" section="Who costs a seat">
             Who costs a seat
           </HelpLink>
         </p>

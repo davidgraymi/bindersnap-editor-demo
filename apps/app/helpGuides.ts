@@ -15,6 +15,7 @@
 
 import { EXPLANATION } from "./help/explanation";
 import { HOW_TO } from "./help/howTo";
+import { REFERENCE } from "./help/reference";
 
 /**
  * - `tutorial`: a lesson. A newcomer does something real once, start to
@@ -94,21 +95,7 @@ export interface HelpGuide {
 
 export const HELP_GUIDES: HelpGuide[] = [
   ...HOW_TO,
-  {
-    slug: "notifications",
-    kind: "reference",
-    title: "Knowing when it is your turn",
-    summary:
-      "The bell tells you when a change needs you, or when one you are part of moves.",
-    sections: [
-      {
-        heading: "What the bell shows",
-        paragraphs: [
-          "When somebody asks for your review, comments on a change you are part of, or publishes one, the bell in the top bar gets a number. Open it to see what happened, and open a change to mark it read.",
-        ],
-      },
-    ],
-  },
+  ...REFERENCE,
   ...EXPLANATION,
 ];
 

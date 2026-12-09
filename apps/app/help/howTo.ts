@@ -91,7 +91,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["word-and-pdf", "writing"],
+    related: ["files", "word-and-pdf", "writing"],
   },
   {
     slug: "writing",
@@ -259,7 +259,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["adding-documents"],
+    related: ["files", "adding-documents"],
   },
   {
     slug: "reviewing",
@@ -308,7 +308,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["approvals", "access-and-approval"],
+    related: ["approvals", "access-and-approval", "change-states"],
   },
   {
     slug: "out-of-date",
@@ -347,7 +347,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["drafts"],
+    related: ["drafts", "change-states"],
   },
   {
     slug: "choosing-approvers",
@@ -391,7 +391,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["approvals", "access-and-approval"],
+    related: ["approvals", "access-and-approval", "binder-settings"],
   },
   {
     slug: "people",
@@ -409,13 +409,7 @@ export const HOW_TO: HelpGuide[] = [
           "Open the binder they should work in, choose Settings, then People & access, and add them as an admin, an editor or a reviewer.",
         ],
         paragraphs: [
-          "Joining the organization costs nothing on its own. A person takes a paid seat only once they are an owner, or an admin or editor of a binder.",
-        ],
-      },
-      {
-        heading: "Who costs a seat",
-        paragraphs: [
-          "Owners, and anyone who is an admin or an editor in at least one binder, are paid seats. Each person is counted once, however many binders they write in. Reviewers and readers are free, and there is no limit on them.",
+          "Joining the organization costs nothing on its own. A person takes a paid seat only once they are an owner, or an admin or editor of a binder. Roles and what each can do lists them all.",
         ],
       },
       {
@@ -437,7 +431,7 @@ export const HOW_TO: HelpGuide[] = [
         ],
       },
     ],
-    related: ["access-and-approval", "choosing-approvers"],
+    related: ["roles", "access-and-approval", "choosing-approvers"],
   },
   {
     slug: "finding",

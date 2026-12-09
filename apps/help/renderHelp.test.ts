@@ -224,6 +224,21 @@ describe("four kinds of page", () => {
     }
   });
 
+  test("a reference page is terms to look up, not steps", () => {
+    for (const guide of HELP_GUIDES.filter((g) => g.kind === "reference")) {
+      expect(
+        guide.sections.some((section) => (section.terms ?? []).length > 0),
+        guide.slug,
+      ).toBe(true);
+      for (const section of guide.sections) {
+        expect(
+          section.steps,
+          `${guide.slug}: ${section.heading}`,
+        ).toBeUndefined();
+      }
+    }
+  });
+
   test("every guide has a kind that /help shows", () => {
     const kinds = new Set(HELP_KINDS.map((entry) => entry.kind));
     for (const guide of HELP_GUIDES) expect(kinds.has(guide.kind)).toBe(true);
