@@ -5,16 +5,79 @@
  * "how do I get our manual in here?", "who has to approve this?", "what do I
  * hand the surveyor?". Kept as data so the page is one component and the
  * words can be reviewed in one place.
+ *
+ * **Every guide is one of four kinds** (https://diataxis.fr), and keeps to it:
+ * a lesson, a recipe, facts to look up, or the reasons. A page that mixes them
+ * makes a reader dig for the one they came for. Steps go in a how-to guide and
+ * link to the explanation; an explanation has no steps. See
+ * `docs/design/help-diataxis.md`.
  */
 
+/**
+ * - `tutorial`: a lesson. A newcomer does something real once, start to
+ *   finish, and learns by doing it.
+ * - `how-to`: a recipe. Somebody who knows what they want gets it done.
+ * - `reference`: facts to look up — roles, states, settings, limits, words.
+ * - `explanation`: why Bindersnap works the way it does.
+ */
+export type HelpKind = "tutorial" | "how-to" | "reference" | "explanation";
+
+/**
+ * The four kinds in the order `/help` lists them, with what each is for.
+ *
+ * **Headed by Diátaxis's own names.** Tutorials, how-to guides and reference
+ * are what nearly every documentation site calls them, so a reader knows what
+ * is under each before reading it, and the page says what the code says. The
+ * line under each heading is the plain-words version.
+ */
+export const HELP_KINDS: readonly {
+  kind: HelpKind;
+  heading: string;
+  lede: string;
+}[] = [
+  {
+    kind: "tutorial",
+    heading: "Tutorials",
+    lede: "A lesson to work through once, start to finish.",
+  },
+  {
+    kind: "how-to",
+    heading: "How-to guides",
+    lede: "Steps for a job you already know you need to do.",
+  },
+  {
+    kind: "reference",
+    heading: "Reference",
+    lede: "Roles, states, settings, files and words, laid out to scan.",
+  },
+  {
+    kind: "explanation",
+    heading: "Explanation",
+    lede: "Why Bindersnap works the way it does.",
+  },
+];
+
+/** A word or a setting, and what it means: a reference page's entries. */
+export interface HelpTerm {
+  term: string;
+  text: string;
+}
+
+/**
+ * A section renders in this order: `lead`, `steps`, `terms`, `paragraphs`.
+ */
 export interface HelpSection {
   heading: string;
-  paragraphs?: string[];
+  /** A paragraph before the steps or the terms. */
+  lead?: string;
   steps?: string[];
+  terms?: HelpTerm[];
+  paragraphs?: string[];
 }
 
 export interface HelpGuide {
   slug: string;
+  kind: HelpKind;
   title: string;
   summary: string;
   sections: HelpSection[];
@@ -23,6 +86,7 @@ export interface HelpGuide {
 export const HELP_GUIDES: HelpGuide[] = [
   {
     slug: "getting-started",
+    kind: "how-to",
     title: "Moving your policy manual in",
     summary:
       "From a shared drive of FINAL_v3 files to one record everyone trusts, in five steps.",
@@ -53,6 +117,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "adding-documents",
+    kind: "how-to",
     title: "Adding documents: one, many, or a whole folder",
     summary:
       "Bring in what you already have. Nothing is published until someone approves it.",
@@ -85,6 +150,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "writing",
+    kind: "how-to",
     title: "Writing and editing a document",
     summary:
       "Edit opens your draft. Nothing reaches the record until you propose it and it is approved.",
@@ -153,6 +219,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "approvals",
+    kind: "explanation",
     title: "How a change becomes the record",
     summary:
       "Propose, review, approve, publish — and why nobody can skip a step.",
@@ -201,6 +268,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "reviewing",
+    kind: "how-to",
     title: "Reviewing a change",
     summary: "What you are being asked, and how to answer it.",
     sections: [
@@ -249,6 +317,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "out-of-date",
+    kind: "how-to",
     title: "When a change is out of date",
     summary:
       "Something else was published while your change waited. Bring it up to date, and settle anything both changed.",
@@ -288,6 +357,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "exporting",
+    kind: "how-to",
     title: "PDF, Word and the audit packet",
     summary: "Everything you put in, you can take out — and hand to anyone.",
     sections: [
@@ -314,6 +384,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "finding",
+    kind: "how-to",
     title: "Finding a document, a version or a change",
     summary:
       "Search every binder you can open, and get back to any version that was ever approved.",
@@ -353,6 +424,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "people",
+    kind: "how-to",
     title: "People and who can do what",
     summary:
       "Owners, admins, editors and reviewers — and which of them cost a seat.",
@@ -403,6 +475,7 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
   {
     slug: "notifications",
+    kind: "reference",
     title: "Knowing when it is your turn",
     summary:
       "The bell tells you when a change needs you, or when one you are part of moves.",
@@ -431,6 +504,19 @@ export function helpSectionId(heading: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The guides grouped by kind, in `HELP_KINDS` order, each group in the order
+ * the guides are listed. A kind with no guides is left out.
+ */
+export function guidesByKind(
+  guides: readonly HelpGuide[],
+): { kind: (typeof HELP_KINDS)[number]; guides: HelpGuide[] }[] {
+  return HELP_KINDS.map((kind) => ({
+    kind,
+    guides: guides.filter((guide) => guide.kind === kind.kind),
+  })).filter((group) => group.guides.length > 0);
 }
 
 export function findGuide(slug: string | undefined): HelpGuide | null {

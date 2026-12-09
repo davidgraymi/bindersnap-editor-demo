@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { helpSectionId, type HelpGuide } from "../app/helpGuides";
+import {
+  guidesByKind,
+  HELP_KINDS,
+  helpSectionId,
+  type HelpGuide,
+} from "../app/helpGuides";
 import { analyticsTag } from "../site/analytics";
 import { SIGNUP_SOURCE_SCRIPT } from "../site/signupSource";
 import {
@@ -74,12 +79,18 @@ function page(params: {
   /** schema.org nodes beside the organization and the website. */
   structuredData: object[];
 }): string {
-  const nav = params.guides
-    .map((guide) => {
-      const here = guide.slug === params.current;
-      return `<li><a href="${helpHref(guide.slug)}"${
-        here ? ' aria-current="page"' : ""
-      }>${escape(guide.title)}</a></li>`;
+  // Grouped as /help is, so the list says what kind of page each one is.
+  const nav = guidesByKind(params.guides)
+    .map(({ kind, guides }) => {
+      const links = guides
+        .map((guide) => {
+          const here = guide.slug === params.current;
+          return `<li><a href="${helpHref(guide.slug)}"${
+            here ? ' aria-current="page"' : ""
+          }>${escape(guide.title)}</a></li>`;
+        })
+        .join("");
+      return `<p class="help-nav-kind">${escape(kind.heading)}</p><ul>${links}</ul>`;
     })
     .join("");
 
@@ -127,7 +138,7 @@ ${pageHero(params.hero)}
     <a class="help-nav-home" href="/help"${
       params.current ? "" : ' aria-current="page"'
     }>All guides</a>
-    <ul>${nav}</ul>
+    ${nav}
   </nav>
   <main id="content" class="help-main">
 ${params.body}
@@ -140,6 +151,15 @@ ${siteFooter()}
 }
 
 function sectionHtml(section: HelpGuide["sections"][number]): string {
+  const lead = section.lead ? `<p>${escape(section.lead)}</p>` : "";
+  const terms = section.terms
+    ? `<dl class="help-terms">${section.terms
+        .map(
+          (entry) =>
+            `<dt>${escape(entry.term)}</dt><dd>${escape(entry.text)}</dd>`,
+        )
+        .join("")}</dl>`
+    : "";
   const steps = section.steps
     ? `<ol>${section.steps.map((step) => `<li>${escape(step)}</li>`).join("")}</ol>`
     : "";
@@ -148,7 +168,7 @@ function sectionHtml(section: HelpGuide["sections"][number]): string {
     .join("");
   // The id is what a link from the app, or from one colleague to another,
   // lands on: `/help/approvals#how-many-approvals`.
-  return `<section><h2 id="${helpSectionId(section.heading)}">${escape(section.heading)}</h2>${steps}${paragraphs}</section>`;
+  return `<section><h2 id="${helpSectionId(section.heading)}">${escape(section.heading)}</h2>${lead}${steps}${terms}${paragraphs}</section>`;
 }
 
 /**
@@ -180,15 +200,20 @@ const STILL_STUCK = `<aside class="help-stuck" aria-label="Still stuck?">
 </aside>`;
 
 export function renderHelpIndex(guides: readonly HelpGuide[]): string {
-  const cards = guides
-    .map((guide) =>
-      linkCard({
-        path: helpHref(guide.slug),
-        title: guide.title,
-        description: guide.summary,
-      }),
-    )
-    .join("");
+  const groups = guidesByKind(guides)
+    .map(({ kind, guides: inKind }) => {
+      const cards = inKind
+        .map((guide) =>
+          linkCard({
+            path: helpHref(guide.slug),
+            title: guide.title,
+            description: guide.summary,
+          }),
+        )
+        .join("");
+      return `<section class="help-kind" aria-labelledby="kind-${kind.kind}"><h2 id="kind-${kind.kind}">${escape(kind.heading)}</h2><p class="help-kind-lede">${escape(kind.lede)}</p><ul class="site-cards help-index">${cards}</ul></section>`;
+    })
+    .join("\n");
   return page({
     title: "Help and guides — Bindersnap",
     description:
@@ -213,7 +238,7 @@ export function renderHelpIndex(guides: readonly HelpGuide[]): string {
         })),
       },
     ],
-    body: `<ul class="site-cards help-index">${cards}</ul>`,
+    body: groups,
   });
 }
 
@@ -221,9 +246,12 @@ export function renderHelpGuide(
   guide: HelpGuide,
   guides: readonly HelpGuide[],
 ): string {
-  const index = guides.findIndex((entry) => entry.slug === guide.slug);
-  const previous = index > 0 ? guides[index - 1] : undefined;
-  const next = index >= 0 ? guides[index + 1] : undefined;
+  // Previous and next stay among guides of the same kind: the reader of a
+  // how-to guide wants another one, not a lesson.
+  const sameKind = guides.filter((entry) => entry.kind === guide.kind);
+  const index = sameKind.findIndex((entry) => entry.slug === guide.slug);
+  const previous = index > 0 ? sameKind[index - 1] : undefined;
+  const next = index >= 0 ? sameKind[index + 1] : undefined;
   const pager = [
     previous
       ? `<a class="help-pager-prev" href="${helpHref(previous.slug)}" rel="prev"><span>Previous</span>${escape(previous.title)}</a>`
@@ -259,6 +287,7 @@ export function renderHelpGuide(
         "@type": "TechArticle",
         headline: guide.title,
         description: guide.summary,
+        articleSection: kindHeading(guide),
         inLanguage: "en-US",
         image: SHARE_IMAGE_LD,
         mainEntityOfPage: `${SITE}${helpHref(guide.slug)}`,
@@ -276,14 +305,23 @@ ${STILL_STUCK}
   });
 }
 
+function kindHeading(guide: HelpGuide): string {
+  return HELP_KINDS.find((entry) => entry.kind === guide.kind)?.heading ?? "";
+}
+
 export function renderGuideMarkdown(guide: HelpGuide): string {
   const lines = [`# ${guide.title}`, "", guide.summary, ""];
   for (const section of guide.sections) {
     lines.push(`## ${section.heading}`, "");
+    if (section.lead) lines.push(section.lead, "");
     (section.steps ?? []).forEach((step, index) =>
       lines.push(`${index + 1}. ${step}`),
     );
     if (section.steps) lines.push("");
+    for (const entry of section.terms ?? []) {
+      lines.push(`- **${entry.term}**: ${entry.text}`);
+    }
+    if (section.terms) lines.push("");
     for (const paragraph of section.paragraphs ?? []) {
       lines.push(paragraph, "");
     }
@@ -300,13 +338,17 @@ export function renderLlmsTxt(guides: readonly HelpGuide[]): string {
     "",
     "Each guide is also a web page at the same address without `.md`.",
     "",
-    "## Guides",
-    "",
-    ...guides.map(
-      (guide) =>
-        `- [${guide.title}](${SITE}${helpHref(guide.slug)}.md): ${guide.summary}`,
-    ),
-    "",
+    ...guidesByKind(guides).flatMap(({ kind, guides: inKind }) => [
+      `## ${kind.heading}`,
+      "",
+      kind.lede,
+      "",
+      ...inKind.map(
+        (guide) =>
+          `- [${guide.title}](${SITE}${helpHref(guide.slug)}.md): ${guide.summary}`,
+      ),
+      "",
+    ]),
   ].join("\n");
 }
 
@@ -376,9 +418,14 @@ a { color: inherit; }
   align-self: start;
   font-size: var(--brand-text-sm);
 }
+.help-nav-kind {
+  margin: var(--brand-space-6) 0 0;
+  font-weight: var(--brand-weight-semibold);
+  color: var(--bs-text-primary);
+}
 .help-nav ul {
   list-style: none;
-  margin: var(--brand-space-3) 0 0;
+  margin: var(--brand-space-2) 0 0;
   padding: 0;
   border-left: 1px solid var(--bs-rule);
 }
@@ -465,6 +512,16 @@ a { color: inherit; }
 .help-main ol { margin: 0 0 var(--brand-space-4); padding-left: 1.4em; }
 .help-main article li { margin: var(--brand-space-1-5) 0; }
 .help-index { margin: 0; }
+.help-kind + .help-kind { margin-top: var(--brand-space-12); }
+.help-main .help-kind h2 { margin-top: 0; margin-bottom: var(--brand-space-1); }
+.help-kind-lede { color: var(--bs-text-muted); }
+.help-terms { margin: 0 0 var(--brand-space-4); }
+.help-terms dt {
+  margin-top: var(--brand-space-4);
+  font-weight: var(--brand-weight-semibold);
+  color: var(--bs-text-primary);
+}
+.help-terms dd { margin: var(--brand-space-1) 0 0; }
 .help-pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

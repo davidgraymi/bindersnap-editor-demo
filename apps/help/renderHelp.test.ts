@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { HELP_GUIDES, type HelpGuide } from "../app/helpGuides";
+import { HELP_GUIDES, HELP_KINDS, type HelpGuide } from "../app/helpGuides";
 import {
   helpContentType,
   helpFiles,
@@ -103,11 +103,19 @@ describe("the help pages", () => {
   test("words are escaped, not trusted as markup", () => {
     const guide: HelpGuide = {
       slug: "odd",
+      kind: "reference",
       title: "Fish & <chips>",
       summary: 'A "quoted" summary',
-      sections: [{ heading: "<b>", paragraphs: ["1 < 2"] }],
+      sections: [
+        {
+          heading: "<b>",
+          paragraphs: ["1 < 2"],
+          terms: [{ term: "<i>", text: "a & b" }],
+        },
+      ],
     };
     const html = renderHelpGuide(guide, [guide]);
+    expect(html).toContain("<dt>&lt;i&gt;</dt><dd>a &amp; b</dd>");
     expect(html).toContain("Fish &amp; &lt;chips&gt;");
     expect(html).toContain("&quot;quoted&quot;");
     expect(html).toContain("<p>1 &lt; 2</p>");
@@ -139,6 +147,74 @@ describe("the help pages", () => {
     expect(helpContentType("/llms.txt")).toStartWith("text/plain");
     expect(helpContentType("/help/help.css")).toStartWith("text/css");
     expect(files.get("/help/help.css")).toContain("--bs-page-bg");
+  });
+});
+
+describe("four kinds of page", () => {
+  const twoKinds: HelpGuide[] = [
+    { slug: "a", kind: "how-to", title: "A", summary: "a", sections: [] },
+    { slug: "b", kind: "explanation", title: "B", summary: "b", sections: [] },
+    { slug: "c", kind: "how-to", title: "C", summary: "c", sections: [] },
+  ];
+
+  test("/help lists the guides under their kind, in the kinds' order", () => {
+    const html = helpFiles(twoKinds).get("/help")!;
+    const howTo = html.indexOf('id="kind-how-to"');
+    const why = html.indexOf('id="kind-explanation"');
+    expect(howTo).toBeGreaterThan(0);
+    expect(why).toBeGreaterThan(howTo);
+    // A kind with no guides has no heading.
+    expect(html).not.toContain('id="kind-tutorial"');
+    // C is listed with A, before the explanation.
+    expect(html.indexOf('href="/help/c"')).toBeLessThan(why);
+  });
+
+  test("previous and next stay within a kind", () => {
+    const html = renderHelpGuide(twoKinds[0]!, twoKinds);
+    expect(html).toContain('href="/help/c" rel="next"');
+    expect(html).not.toContain('href="/help/b" rel="next"');
+  });
+
+  test("llms.txt and the Markdown copy group and keep everything", () => {
+    const text = renderLlmsTxt(twoKinds);
+    expect(text.indexOf("## How-to guides")).toBeLessThan(
+      text.indexOf("## Explanation"),
+    );
+    const md = renderGuideMarkdown({
+      ...twoKinds[0]!,
+      sections: [
+        {
+          heading: "Terms",
+          lead: "First.",
+          terms: [{ term: "Draft", text: "Yours alone." }],
+        },
+      ],
+    });
+    expect(md).toContain("## Terms\n\nFirst.\n\n- **Draft**: Yours alone.");
+  });
+
+  test("every guide has a kind that /help shows", () => {
+    const kinds = new Set(HELP_KINDS.map((entry) => entry.kind));
+    for (const guide of HELP_GUIDES) expect(kinds.has(guide.kind)).toBe(true);
+  });
+
+  // Search results, bookmarks and the app link to these. A rewrite keeps
+  // every one of them, as the page closest to what it used to say.
+  test("every address help has ever had still has a page", () => {
+    for (const slug of [
+      "getting-started",
+      "adding-documents",
+      "writing",
+      "approvals",
+      "reviewing",
+      "out-of-date",
+      "exporting",
+      "finding",
+      "people",
+      "notifications",
+    ]) {
+      expect(files.has(`/help/${slug}`), slug).toBe(true);
+    }
   });
 });
 

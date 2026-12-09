@@ -24,6 +24,12 @@ section, by its heading: a heading's anchor is `helpSectionId(heading)`, and
 heading fails a test instead of breaking a link. A guide says only what the
 app does: when a screen changes, its guide changes in the same PR.
 
+Every guide is one of four kinds (`HelpKind`: tutorial, how-to, reference,
+explanation, from https://diataxis.fr) and keeps to it: steps go in a how-to
+guide, which links to the explanation rather than giving it. `/help` is
+grouped by kind. The rules and the table of contents are in
+`docs/design/help-diataxis.md`.
+
 ## The document editor
 
 `packages/editor/` is a word processor for policies, imported by the SPA and
